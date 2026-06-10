@@ -57,6 +57,9 @@ Mini-Tax-Guide/
 ├── vite.config.ts
 ├── tsconfig.json
 ├── vercel.json                 # Vercel SPA 리다이렉트 설정
+├── wrangler.toml               # Cloudflare Workers 정적 자산 배포 설정
+├── public/
+│   └── _redirects              # Cloudflare Pages SPA fallback
 ├── .gitignore                  # html/ 폴더 포함 (TeleportHQ 목업 제외)
 ├── PROGRESS.md                 # MVP 진행 현황
 ├── html/                       # [gitignored] TeleportHQ 원본 목업
@@ -134,6 +137,47 @@ npm run preview
 5. Output Directory: `dist`
 
 `vercel.json`의 SPA 리다이렉트 설정이 포함되어 있습니다.
+
+---
+
+## ☁️ Cloudflare 배포 (pages.dev / workers.dev)
+
+### 1) Pages (pages.dev)
+
+1. Cloudflare Pages에서 저장소를 연결합니다.
+2. Build Command를 `npm run build`로 설정합니다.
+3. Build Output Directory를 `dist`로 설정합니다.
+4. Root Directory는 `/`(프로젝트 루트)로 둡니다.
+
+SPA 딥링크 처리를 위해 `public/_redirects` 파일에 아래 규칙을 포함합니다.
+
+```txt
+/* /index.html 200
+```
+
+CLI로 직접 올릴 때는 다음 스크립트를 사용합니다.
+
+```bash
+npm run deploy:pages
+```
+
+### 2) Workers (workers.dev)
+
+1. `npx wrangler login`으로 Cloudflare에 로그인합니다.
+2. `wrangler.toml`의 `name` 값을 원하는 서비스명으로 맞춥니다.
+3. 아래 스크립트로 배포합니다.
+
+```bash
+npm run deploy:workers
+```
+
+로컬 동작 확인:
+
+```bash
+npm run preview:workers
+```
+
+`wrangler.toml`의 `assets.not_found_handling = "single-page-application"` 설정으로 SPA 경로 직접 접근 시 404를 방지합니다.
 
 ---
 

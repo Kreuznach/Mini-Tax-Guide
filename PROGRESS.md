@@ -1,6 +1,6 @@
 # Mini Tax Guide — 진행 현황 (PROGRESS)
 
-> 마지막 업데이트: 2025년
+> 마지막 업데이트: 2026년
 
 ---
 
@@ -15,6 +15,8 @@
 - [x] `index.html` — 진입점, Google Fonts (Sora + Work Sans)
 - [x] `.gitignore` — `html/` 목업 폴더 제외
 - [x] `vercel.json` — SPA 리라이트 규칙
+- [x] `wrangler.toml` — Cloudflare Workers 정적 자산 배포 설정
+- [x] `public/_redirects` — Cloudflare Pages SPA 리다이렉트 규칙
 
 #### 📊 정적 데이터 파일 (`src/data/`)
 - [x] `taxCalendar.json` — 연간 세금 일정 20개 이벤트

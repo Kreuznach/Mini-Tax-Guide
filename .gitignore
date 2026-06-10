@@ -8,6 +8,9 @@ html/
 # Vite
 .vite/
 
+# Cloudflare
+.wrangler/
+
 # Editor
 .vscode/settings.json
 .idea/
