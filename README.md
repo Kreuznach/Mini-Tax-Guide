@@ -1,50 +1,32 @@
-# Mini Tax Guide — 개인사업자 세금 가이드
+# Mini Tax Guide 2027 — 사업자 유형·직종별 절세 솔루션 & 세무 가이드
 
-> **개인사업자가 업종별 세금 일정과 절세 준비사항을 가볍게 확인하는 DB 없는 정적 웹서비스**
-
-**서비스명: Mini Tax Guide**
+> **개인 일반과세자·간이과세자·법인사업자·프리랜서 및 직종별 2027년 종합소득세·법인세·상시 부가가치세 절세를 돕는 DB 없는 정적 웹서비스**
 
 [![React](https://img.shields.io/badge/React-18-61dafb?logo=react)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-5-646cff?logo=vite)](https://vitejs.dev)
-[![License](https://img.shields.io/badge/License-Personal-green)](LICENSE)
 
 ---
 
 ## 📋 서비스 개요
 
-세금 신고 직전에 당황하지 않도록, 개인사업자에게 필요한 세무 정보를 한 페이지에 정리한 서비스입니다.
-
-- **DB 없음**: 모든 데이터는 `/src/data/*.json` 정적 파일로 관리
-- **로컬 저장**: 체크리스트 상태와 업종 선택은 `localStorage`에 저장 (서버 전송 없음)
-- **일반 정보 제공**: 세무 자문을 대체하지 않습니다
+- **2축 맞춤화 (사업자 유형 × 직종)**: `개인 일반과세자 / 간이과세자 / 법인사업자 / 프리랜서·인적용역` × 8개 업종 선택 시 전체 섹션 자동 연동
+- **2026~2027 확정 세법 반영**: 인적용역 원천징수 `3.3% → 2.2%`(2027.1.1 지급분), 노란우산공제 `최대 600만 원`(법인대표 총급여 8,000만 이하), 법인세율 전 구간 `+1%p`(2026 귀속·2027.3 신고), 간이과세 `1억 400만 원` / 전자세금계산서 `8,000만 원`, 신용카드 매출세액공제 한도 개편(`500만 원`), 2027 주말·공휴일 순연 마감일 반영
+- **모바일 퍼스트 UX**: 모바일 하단 5탭 빠른 네비게이션, 가로 스냅 스크롤 필(Pill) 필터, 모바일 최상단 준비도 점수 카드, 다크 모드, PDF/인쇄 최적화
+- **DB 없음 & 프라이버시**: 모든 데이터는 `/src/data/*.json` 정적 관리, 사용자 선택·체크 상태는 `localStorage`에만 저장
 
 ---
 
-## ✨ MVP1 기능 (현재 구현)
+## ✨ 주요 기능
 
 | 기능 | 설명 |
-|------|------|
-| 업종 선택 | IT 프리랜서, 온라인 판매, 크리에이터, 음식점/카페, 미용/서비스, 임대업, 전문직, 기타 |
-| 세금 일정 | `taxCalendar.json` 기반 월별 세금 신고 일정 + 월 선택 드롭다운 |
-| 절세 체크리스트 | 업종별 맞춤 항목 표시, localStorage 저장 |
-| 세금 준비도 점수 | 체크 항목 기반 0-100점 실시간 계산 |
-| 공식 링크 | 국세청, 홈택스, 노란우산공제, 전자기부금영수증 (새 탭 열기) |
-| 다크 모드 | 시스템 기본값 + 수동 토글, localStorage 저장 |
-| 모바일 반응형 | 모바일 우선 설계, 햄버거 메뉴 |
-| D-day 표시 | 히어로 섹션에서 다음 세금 신고 D-day 자동 계산 |
-| 면책 문구 | 세무 자문 비대체 명시 |
-
----
-
-## 🔮 MVP2 예정 기능
-
-- `.ics` 캘린더 다운로드
-- 업종별 상세 페이지
-- 블로그형 세금 콘텐츠
-- 세무사 제휴 문의 버튼
-- 카카오톡 공유
-- "내 신고 준비 PDF 저장" 기능
+|---|---|
+| **사업자 유형 × 직종 2축 설정** | 개인 일반·간이·법인·프리랜서 × 8개 업종 조합별 세무 브리핑(부가세·종소세/법인세 주기, 기준, 직종 절세 팁) |
+| **2027 절세 솔루션 허브** | 2027 개정·종소세·상시 부가세·법인 절세 전략 13종(실행 단계·주의사항) + **부가세 매입세액 공제/불공제 판별표** |
+| **30초 세무·절세 진단기** | 연 매출·순이익 기반 간이/일반/전자세금계산서·장부/성실신고 의무 판정 및 노란우산·연금저축/IRP·복식부기 공제 예상 절세액 시뮬레이션 |
+| **2027 맞춤 세무 캘린더 & `.ics`** | 주말·공휴일 순연 반영, 월별 필 스트립 / 연간 핵심 보기 토글, **3일 전 알림 포함 `.ics` 캘린더 일괄 다운로드** |
+| **맞춤 절세·증빙 체크리스트** | 22개 항목 사업자유형×직종 자동 필터, 가중치 점수(0~100), 카테고리 필터, **PDF / 인쇄 출력** 지원 |
+| **검증된 FAQ & 공식 기관 링크** | 2027 개정 세법 Q&A 9종 + 홈택스·위택스·국세청·노란우산공제·국세법령정보시스템 공식 링크 |
 
 ---
 
@@ -52,137 +34,88 @@
 
 ```
 Mini-Tax-Guide/
-├── index.html                  # Vite 진입점
-├── package.json
-├── vite.config.ts
-├── tsconfig.json
-├── vercel.json                 # Vercel SPA 리다이렉트 설정
-├── wrangler.toml               # Cloudflare Workers 정적 자산 배포 설정
+├── index.html                  # Pretendard Variable, SEO/OG/JSON-LD (2027)
 ├── public/
+│   ├── favicon.svg             # 경량 SVG 파비콘
+│   ├── fav.png                 # PNG/Apple Touch 아이콘
+│   ├── intro.png               # OG 공유 이미지
+│   ├── robots.txt
+│   ├── sitemap.xml
 │   └── _redirects              # Cloudflare Pages SPA fallback
-├── .gitignore                  # html/ 폴더 포함 (TeleportHQ 목업 제외)
-├── PROGRESS.md                 # MVP 진행 현황
-├── html/                       # [gitignored] TeleportHQ 원본 목업
-└── src/                        # Mini Tax Guide 소스코드
-    ├── main.tsx                # React 앱 진입점
-    ├── App.tsx                 # 루트 컴포넌트, 전역 상태 관리
-    ├── App.module.css
-    ├── vite-env.d.ts
-    ├── types/
-    │   └── index.ts            # TypeScript 타입 정의
-    ├── hooks/
-    │   ├── useLocalStorage.ts  # localStorage 퍼시스턴스 훅
-    │   └── useTheme.ts         # 다크/라이트 모드 토글 훅
-    ├── data/                   # 정적 JSON 데이터 (세법 변경 시 이 파일만 수정)
-    │   ├── taxCalendar.json    # 연간 세금 신고 일정
-    │   ├── industries.json     # 업종 목록 및 체크리스트 매핑
-    │   ├── checklist.json      # 절세 체크리스트 항목
-    │   └── officialLinks.json  # 공식 사이트 링크
-    ├── styles/
-    │   └── global.css          # CSS 변수, 리셋, 유틸리티 클래스
+└── src/
+    ├── App.tsx                 # 2축 프로필 & 체크리스트 전역 상태 관리
+    ├── types/index.ts          # 전체 TypeScript 스키마
+    ├── utils/
+    │   ├── taxDate.ts          # 2027 정확한 D-Day·프로필 필터 유틸
+    │   └── icsExport.ts        # RFC 5545 .ics 캘린더 생성·다운로드
+    ├── hooks/                  # useLocalStorage, useTheme
+    ├── styles/global.css       # 모바일 퍼스트 디자인 토큰 · 다크모드 · Print CSS
+    ├── data/                   # 2026~2027 검증 세법 JSON 7종
+    │   ├── businessTypes.json
+    │   ├── industries.json
+    │   ├── taxSolutions.json
+    │   ├── taxCalendar.json
+    │   ├── checklist.json
+    │   ├── faq.json
+    │   └── officialLinks.json
     └── components/
-        ├── Icon/
-        │   └── Icon.tsx        # SVG 아이콘 컴포넌트
-        ├── Header/             # 네비게이션, 다크모드 토글
-        ├── HeroSection/        # 히어로 배너 + D-day 카드
-        ├── IndustrySelectorSection/  # 업종 선택 그리드
-        ├── TaxCalendarSection/       # 월별 세금 일정
-        ├── ChecklistSection/         # 체크리스트 + 준비도 점수
-        ├── OfficialLinksSection/     # 공식 링크 + 면책 고지
-        └── Footer/             # 푸터
+        ├── Header/
+        ├── MobileBottomNav/    # 모바일 하단 5탭 고정 네비게이션
+        ├── HeroSection/        # 사업자유형 빠른 전환 + 맞춤 D-Day 카드
+        ├── ProfileSetupSection/
+        ├── TaxSolutionsSection/
+        ├── TaxDiagnosticSection/
+        ├── TaxCalendarSection/
+        ├── ChecklistSection/
+        ├── FaqSection/
+        ├── OfficialLinksSection/
+        ├── Footer/
+        └── Icon/
 ```
 
 ---
 
-## 📦 데이터 파일 관리
-
-모든 세금 데이터는 `/src/data/` 폴더의 JSON 파일로 관리됩니다.  
-**세법 개정 시 해당 JSON 파일만 수정하면 됩니다.**
-
-각 JSON 파일에는 `lastUpdated`, `sourceName`, `sourceUrl` 필드가 포함되어 있어 데이터 신뢰성을 추적할 수 있습니다.
-
-| 파일 | 설명 |
-|------|------|
-| `taxCalendar.json` | 월별 세금 신고 이벤트 (12개월) |
-| `industries.json` | 업종 정보 및 매핑 체크리스트 ID |
-| `checklist.json` | 절세 체크리스트 항목 (가중치 포함) |
-| `officialLinks.json` | 공식 사이트 링크 |
-
----
-
-## 🚀 개발 시작
+## 🚀 개발 및 배포
 
 ```bash
-# 의존성 설치
 npm install
-
-# 개발 서버 시작
-npm run dev
-
-# 프로덕션 빌드
-npm run build
-
-# 빌드 결과 미리보기
-npm run preview
+npm run dev      # 로컬 개발 서버
+npm test         # 2027 세법·진단·캘린더·ICS 자동화 테스트 (Vitest)
+npm run lint     # ESLint 정적 검사
+npm run build    # TypeScript 검사 + 프로덕션 빌드
+npm run preview  # 빌드 결과 미리보기
 ```
 
----
+### Windows PowerShell에서 `npm.ps1` 실행 정책 오류가 발생할 때
 
-## 🌐 Vercel 배포
+Windows PowerShell 기본 정책(`Restricted`)에서는 `npm.ps1` 로드만 차단됩니다. 아래 방법 중 하나로 즉시 실행할 수 있습니다.
 
-1. GitHub에 푸시
-2. [Vercel](https://vercel.com)에서 저장소 연결
-3. Framework Preset: **Vite** 선택
-4. Build Command: `npm run build`
-5. Output Directory: `dist`
+1. **`npm.cmd` 직접 사용 (권장 · 정책 변경 불필요)**
+   ```powershell
+   npm.cmd install
+   npm.cmd test
+   npm.cmd run lint
+   npm.cmd run build
+   npm.cmd run dev
+   ```
+2. **프로젝트 내장 런처 `run.cmd` 사용**
+   ```powershell
+   .\run.cmd install
+   .\run.cmd test
+   .\run.cmd build
+   .\run.cmd dev
+   ```
+3. *(선택)* 현재 사용자 계정에 한해 PowerShell 로컬 스크립트 실행 허용
+   ```powershell
+   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   ```
 
-`vercel.json`의 SPA 리다이렉트 설정이 포함되어 있습니다.
-
----
-
-## ☁️ Cloudflare 배포 (pages.dev / workers.dev)
-
-### 1) Pages (pages.dev)
-
-1. Cloudflare Pages에서 저장소를 연결합니다.
-2. Build Command를 `npm run build`로 설정합니다.
-3. Build Output Directory를 `dist`로 설정합니다.
-4. Root Directory는 `/`(프로젝트 루트)로 둡니다.
-
-SPA 딥링크 처리를 위해 `public/_redirects` 파일에 아래 규칙을 포함합니다.
-
-```txt
-/* /index.html 200
-```
-
-CLI로 직접 올릴 때는 다음 스크립트를 사용합니다.
-
-```bash
-npm run deploy:pages
-```
-
-### 2) Workers (workers.dev)
-
-1. `npx wrangler login`으로 Cloudflare에 로그인합니다.
-2. `wrangler.toml`의 `name` 값을 원하는 서비스명으로 맞춥니다.
-3. 아래 스크립트로 배포합니다.
-
-```bash
-npm run deploy:workers
-```
-
-로컬 동작 확인:
-
-```bash
-npm run preview:workers
-```
-
-`wrangler.toml`의 `assets.not_found_handling = "single-page-application"` 설정으로 SPA 경로 직접 접근 시 404를 방지합니다.
+- **Vercel**: `vercel.json` SPA 리라이트 포함 (`npm run build` / `dist`)
+- **Cloudflare Pages / Workers**: `public/_redirects`, `wrangler.toml` 포함 (`npm run deploy:pages`, `npm run deploy:workers`)
 
 ---
 
 ## ⚠️ 법적 고지
 
-Mini Tax Guide는 **일반 정보 제공**을 목적으로 하며, 세무 신고를 대신하거나 세무 자문을 제공하지 않습니다.  
-실제 신고 전에는 국세청, 홈택스 또는 공인세무사를 통해 반드시 최종 확인하시기 바랍니다.  
-세법은 매년 개정될 수 있으며, 본 서비스의 정보가 최신이 아닐 수 있습니다.
+Mini Tax Guide는 **일반 정보 제공**을 목적으로 하며, 세무 신고를 대신하거나 공인세무사의 자문을 대체하지 않습니다.
+실제 신고 전에는 국세청 홈택스·위택스 또는 세무 전문가의 최종 확인을 거치시기 바랍니다.

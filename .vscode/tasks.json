@@ -1,0 +1,57 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "shell": {
+      "executable": "cmd.exe",
+      "args": ["/d", "/c"]
+    }
+  },
+  "tasks": [
+    {
+      "label": "npm: install",
+      "type": "shell",
+      "command": "npm.cmd install",
+      "problemMatcher": []
+    },
+    {
+      "label": "npm: dev (개발 서버)",
+      "type": "shell",
+      "command": "npm.cmd run dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "npm: test (자동화 테스트)",
+      "type": "shell",
+      "command": "npm.cmd test",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "npm: lint (ESLint 검사)",
+      "type": "shell",
+      "command": "npm.cmd run lint",
+      "problemMatcher": []
+    },
+    {
+      "label": "npm: build (프로덕션 빌드)",
+      "type": "shell",
+      "command": "npm.cmd run build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "npm: preview (빌드 미리보기)",
+      "type": "shell",
+      "command": "npm.cmd run preview",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

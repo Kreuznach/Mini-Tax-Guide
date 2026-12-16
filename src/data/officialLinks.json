@@ -1,45 +1,53 @@
 {
-  "lastUpdated": "2026-05-08",
+  "lastUpdated": "2026-12-16",
   "links": [
     {
-      "id": "nts-home",
-      "name": "국세청",
-      "description": "국세청 공식 홈페이지. 세법 안내, 공고, 세무 정보를 확인하세요.",
-      "url": "https://www.nts.go.kr",
-      "iconId": "building",
-      "category": "세무 정보"
-    },
-    {
       "id": "hometax",
-      "name": "홈택스",
-      "description": "전자신고, 납부, 증명발급, 사업자등록 등 세무 업무를 처리하세요.",
+      "name": "국세청 홈택스",
+      "description": "종합소득세·부가가치세·법인세·원천세 전자신고, 사업용카드 등록, 전자기부금영수증 조회",
       "url": "https://www.hometax.go.kr",
       "iconId": "monitor",
       "category": "전자 신고"
     },
     {
-      "id": "nts",
+      "id": "wetax",
+      "name": "위택스 (지방세)",
+      "description": "개인지방소득세(5월)·법인지방소득세(4월)·특별징수 지방소득세 신고 및 납부",
+      "url": "https://www.wetax.go.kr",
+      "iconId": "landmark",
+      "category": "지방세 신고"
+    },
+    {
+      "id": "nts-calendar",
       "name": "국세청 세무일정",
-      "description": "연간 주요 세무 일정 및 신고·납부 안내문을 확인하세요.",
+      "description": "국세청 공식 월별 세무일정 및 공휴일 순연 확정 기한 안내",
       "url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2274&cntntsId=7711",
       "iconId": "calendar",
-      "category": "세무 정보"
+      "category": "공식 일정"
     },
     {
       "id": "yellow-umbrella",
       "name": "노란우산공제",
-      "description": "소기업·소상공인을 위한 소득공제 공제 제도 안내",
+      "description": "소기업·소상공인 연 최대 600만 원 소득공제(법인대표 총급여 8,000만 원 이하) 가입 및 납부확인",
       "url": "https://www.8899.or.kr",
       "iconId": "umbrella",
       "category": "절세 제도"
     },
     {
-      "id": "donation-receipt",
-      "name": "전자기부금영수증",
-      "description": "기부금 단체 조회 및 전자 기부금영수증 발급 확인",
-      "url": "https://www.efund.or.kr",
+      "id": "nts-home",
+      "name": "국세청 공식 홈페이지",
+      "description": "최신 세법 개정 안내, 업종별 신고 가이드, 간편장부·성실신고 기준 조회",
+      "url": "https://www.nts.go.kr",
+      "iconId": "building",
+      "category": "세무 정보"
+    },
+    {
+      "id": "nts-law",
+      "name": "국세법령정보시스템",
+      "description": "소득세법·부가가치세법·법인세법 원문 및 예규·판례 공식 검색",
+      "url": "https://taxlaw.nts.go.kr",
       "iconId": "file-check",
-      "category": "세액공제"
+      "category": "법령 원문"
     }
   ]
 }

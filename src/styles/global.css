@@ -1,139 +1,177 @@
 /* ─────────────────────────────────────────
-   Global CSS — Mini Tax Guide
-   CSS Custom Properties (Light / Dark Theme)
+   Global CSS — Mini Tax Guide (2027 Edition)
+   Mobile-First Design System · Light / Dark / Print
 ───────────────────────────────────────── */
 
-/* === 1. Font Import 대체 (index.html에서 로드) === */
-
-/* === 2. CSS 변수 (라이트 기본) === */
 :root {
-  /* Colors */
-  --color-primary: #1e3a5f;
-  --color-primary-hover: #162d4a;
-  --color-secondary: #0b6b3a;
-  --color-accent: #047a53;
-  --color-accent-hover: #035f40;
+  /* Brand & Accent */
+  --color-primary: #0f2942;
+  --color-primary-hover: #0a1e33;
+  --color-secondary: #0b6647;
+  --color-accent: #059669;
+  --color-accent-hover: #047857;
+  --color-accent-soft: rgba(5, 150, 105, 0.1);
 
-  --color-surface: #fafbfc;
+  /* Surfaces */
+  --color-surface: #f8fafc;
   --color-surface-elevated: #ffffff;
   --color-surface-card: #ffffff;
+  --color-surface-subtle: #f1f5f9;
 
-  --color-on-surface: #0f1724;
+  /* Text */
+  --color-on-surface: #0f172a;
   --color-on-surface-secondary: #475569;
+  --color-on-surface-muted: #64748b;
   --color-on-primary: #ffffff;
   --color-on-accent: #ffffff;
 
-  --color-border: rgba(15, 23, 36, 0.12);
-  --color-border-focus: #047a53;
+  /* Borders & Neutrals */
+  --color-border: rgba(15, 23, 42, 0.1);
+  --color-border-strong: rgba(15, 23, 42, 0.18);
+  --color-border-focus: #059669;
 
   --color-neutral-100: #f1f5f9;
   --color-neutral-200: #e2e8f0;
   --color-neutral-500: #64748b;
 
-  /* Tax type colors */
-  --color-vat: #2a557f;
+  /* Tax Type Semantic Colors */
+  --color-vat: #1d4ed8;
   --color-vat-bg: #eff6ff;
-  --color-income: #047a53;
-  --color-income-bg: #f0fdf4;
-  --color-withholding: #7c3aed;
+  --color-income: #047857;
+  --color-income-bg: #ecfdf5;
+  --color-corporate: #0369a1;
+  --color-corporate-bg: #f0f9ff;
+  --color-withholding: #6d28d9;
   --color-withholding-bg: #f5f3ff;
-  --color-other: #92400e;
+  --color-other: #b45309;
   --color-other-bg: #fffbeb;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
+  /* Status Colors */
+  --color-success: #16a34a;
+  --color-success-bg: #f0fdf4;
+  --color-warning: #d97706;
+  --color-warning-bg: #fffbeb;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fef2f2;
 
-  /* Border Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.12);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
 
   /* Spacing */
-  --space-xs: 0.25rem;   /* 4px */
-  --space-sm: 0.5rem;    /* 8px */
-  --space-md: 0.75rem;   /* 12px */
-  --space-lg: 1rem;      /* 16px */
-  --space-xl: 1.5rem;    /* 24px */
-  --space-2xl: 2rem;     /* 32px */
-  --space-3xl: 3rem;     /* 48px */
-  --space-4xl: 4rem;     /* 64px */
-  --space-5xl: 5rem;     /* 80px */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 0.75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.5rem;
+  --space-2xl: 2rem;
+  --space-3xl: 2.75rem;
+  --space-4xl: 3.5rem;
+  --space-5xl: 4.5rem;
+  --section-pad-y: clamp(2.75rem, 5vw, 4.75rem);
+  --container-pad-x: clamp(1rem, 3vw, 1.5rem);
 
   /* Typography */
-  --font-heading: 'Sora', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-body: 'Work Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
+  --font-body: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
 
-  --text-xs: clamp(0.7rem, 0.75rem, 0.8rem);
-  --text-sm: clamp(0.8rem, 0.875rem, 0.95rem);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
   --text-base: 1rem;
-  --text-lg: clamp(1rem, 1.1rem, 1.125rem);
-  --text-xl: clamp(1.1rem, 1.2rem, 1.25rem);
-  --text-2xl: clamp(1.3rem, 1.5rem, 1.75rem);
-  --text-3xl: clamp(1.75rem, 2rem, 2.25rem);
-  --text-4xl: clamp(2.25rem, 2.75rem, 3rem);
+  --text-lg: clamp(1rem, 1.8vw, 1.125rem);
+  --text-xl: clamp(1.125rem, 2.2vw, 1.25rem);
+  --text-2xl: clamp(1.3rem, 2.8vw, 1.625rem);
+  --text-3xl: clamp(1.5rem, 3.6vw, 2.125rem);
+  --text-4xl: clamp(1.85rem, 4.6vw, 2.85rem);
 
   --weight-normal: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
+  --weight-extrabold: 800;
 
-  --leading-tight: 1.2;
-  --leading-snug: 1.4;
-  --leading-normal: 1.6;
+  --leading-tight: 1.25;
+  --leading-snug: 1.45;
+  --leading-normal: 1.65;
 
   /* Layout */
-  --content-max: 76rem;
-  --nav-height: 64px;
+  --content-max: 74rem;
+  --nav-height: 58px;
+  --bottom-nav-height: 64px;
 
   /* Transitions */
-  --transition-fast: 0.15s ease;
+  --transition-fast: 0.16s ease;
   --transition-base: 0.25s ease;
-  --transition-slow: 0.35s ease;
 }
 
-/* === 3. 다크 모드 오버라이드 === */
+@media (min-width: 768px) {
+  :root {
+    --nav-height: 64px;
+  }
+}
+
+/* === Dark Mode === */
 [data-theme='dark'] {
-  --color-primary: #3a7bd5;
-  --color-primary-hover: #2a6ac0;
-  --color-secondary: #1a8a52;
-  --color-accent: #2dd4bf;
-  --color-accent-hover: #14b8a6;
+  --color-primary: #1e3a5f;
+  --color-primary-hover: #284b7a;
+  --color-secondary: #10b981;
+  --color-accent: #10b981;
+  --color-accent-hover: #34d399;
+  --color-accent-soft: rgba(16, 185, 129, 0.14);
 
-  --color-surface: #0f1720;
-  --color-surface-elevated: #172133;
-  --color-surface-card: #1a2840;
+  --color-surface: #0b1120;
+  --color-surface-elevated: #111a2e;
+  --color-surface-card: #152138;
+  --color-surface-subtle: #0f172a;
 
-  --color-on-surface: #e6eef6;
+  --color-on-surface: #f1f5f9;
   --color-on-surface-secondary: #94a3b8;
-  --color-on-primary: #0f1724;
-  --color-on-accent: #0f1724;
+  --color-on-surface-muted: #64748b;
+  --color-on-primary: #ffffff;
+  --color-on-accent: #041b15;
 
-  --color-border: rgba(230, 238, 246, 0.1);
-  --color-border-focus: #2dd4bf;
+  --color-border: rgba(241, 245, 249, 0.1);
+  --color-border-strong: rgba(241, 245, 249, 0.2);
+  --color-border-focus: #34d399;
 
-  --color-neutral-100: #1e2d40;
-  --color-neutral-200: #253347;
+  --color-neutral-100: #162238;
+  --color-neutral-200: #1f2f4a;
   --color-neutral-500: #64748b;
 
   --color-vat: #60a5fa;
-  --color-vat-bg: #1e3a5f22;
+  --color-vat-bg: rgba(59, 130, 246, 0.15);
   --color-income: #34d399;
-  --color-income-bg: #06271522;
+  --color-income-bg: rgba(16, 185, 129, 0.15);
+  --color-corporate: #38bdf8;
+  --color-corporate-bg: rgba(14, 165, 233, 0.15);
   --color-withholding: #a78bfa;
-  --color-withholding-bg: #2d1b6922;
+  --color-withholding-bg: rgba(139, 92, 246, 0.15);
   --color-other: #fbbf24;
-  --color-other-bg: #2d190022;
+  --color-other-bg: rgba(245, 158, 11, 0.15);
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --color-success: #4ade80;
+  --color-success-bg: rgba(34, 197, 94, 0.15);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(245, 158, 11, 0.15);
+  --color-danger: #f87171;
+  --color-danger-bg: rgba(239, 68, 68, 0.15);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
 }
 
-/* === 4. 기본 리셋 === */
+/* === Base Reset === */
 *,
 *::before,
 *::after {
@@ -147,8 +185,10 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-height) + 16px);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -158,15 +198,17 @@ body {
   line-height: var(--leading-normal);
   color: var(--color-on-surface);
   background-color: var(--color-surface);
-  letter-spacing: 0.01em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overflow-x: clip;
   transition: background-color var(--transition-base), color var(--transition-base);
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--color-on-surface);
 }
 
@@ -175,8 +217,13 @@ a {
   text-decoration: none;
 }
 
-button {
+button,
+input,
+select {
   font-family: inherit;
+}
+
+button {
   cursor: pointer;
   background: none;
   border: none;
@@ -191,42 +238,60 @@ img {
   max-width: 100%;
 }
 
-/* === 5. 공통 유틸리티 클래스 === */
+/* Tabular figures for numbers/dates/currency */
+.num {
+  font-variant-numeric: tabular-nums;
+}
 
-/* Section */
+/* === Shared Section Utilities === */
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.02em;
+  width: fit-content;
+}
+
 .section-title {
   font-family: var(--font-heading);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   color: var(--color-on-surface);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .section-subtitle {
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   color: var(--color-on-surface-secondary);
   margin-top: var(--space-sm);
   line-height: var(--leading-normal);
 }
 
-/* Buttons */
+/* === Buttons (min 44px touch ergonomics on md/lg) === */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
   font-family: var(--font-body);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background-color var(--transition-fast),
-              color var(--transition-fast),
-              border-color var(--transition-fast),
-              box-shadow var(--transition-fast),
-              transform var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
   white-space: nowrap;
-  line-height: 1;
-  border: 2px solid transparent;
+  line-height: 1.1;
+  border: 1.5px solid transparent;
 }
 
 .btn:focus-visible {
@@ -238,24 +303,25 @@ img {
   transform: scale(0.98);
 }
 
-/* Size variants */
 .btn-sm {
-  padding: var(--space-sm) var(--space-lg);
+  min-height: 38px;
+  padding: 0 var(--space-md);
   font-size: var(--text-sm);
   border-radius: var(--radius-sm);
 }
 
 .btn-md {
-  padding: var(--space-md) var(--space-xl);
-  font-size: var(--text-base);
+  min-height: 44px;
+  padding: 0 var(--space-xl);
+  font-size: var(--text-sm);
 }
 
 .btn-lg {
-  padding: var(--space-lg) var(--space-2xl);
-  font-size: var(--text-lg);
+  min-height: 48px;
+  padding: 0 var(--space-xl);
+  font-size: var(--text-base);
 }
 
-/* Color variants */
 .btn-primary {
   background-color: var(--color-primary);
   color: var(--color-on-primary);
@@ -281,12 +347,11 @@ img {
 .btn-outline {
   background-color: transparent;
   color: var(--color-on-surface);
-  border-color: var(--color-border);
+  border-color: var(--color-border-strong);
 }
 
 .btn-outline:hover {
   background-color: var(--color-neutral-100);
-  border-color: var(--color-neutral-200);
 }
 
 .btn-ghost {
@@ -300,8 +365,55 @@ img {
   color: var(--color-on-surface);
 }
 
-/* Focus visible accessibility */
+/* Horizontal scroll snap helper without ugly scrollbars */
+.scroll-strip {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
+}
+
+/* === Print Stylesheet (PDF 저장 / 인쇄 최적화) === */
+@media print {
+  :root {
+    --color-surface: #ffffff;
+    --color-surface-card: #ffffff;
+    --color-surface-elevated: #ffffff;
+    --color-neutral-100: #f8fafc;
+    --color-on-surface: #0f172a;
+    --color-on-surface-secondary: #334155;
+    --color-border: #cbd5e1;
+  }
+
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11pt;
+  }
+
+  section {
+    padding: 16pt 0 !important;
+    break-inside: avoid;
+  }
+
+  a[href]::after {
+    content: none !important;
+  }
 }

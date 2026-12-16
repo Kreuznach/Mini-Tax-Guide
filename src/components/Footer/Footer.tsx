@@ -2,17 +2,20 @@ import Icon from '../Icon/Icon';
 import styles from './Footer.module.css';
 
 const navLinks = [
-  { href: '#industry-selection', label: '업종 선택' },
-  { href: '#tax-schedule', label: '세금 일정' },
-  { href: '#checklist', label: '체크리스트' },
-  { href: '#official-links', label: '공식 자료' },
+  { href: '#profile-setup', label: '사업자·업종 설정' },
+  { href: '#tax-solutions', label: '2027 절세 솔루션' },
+  { href: '#tax-diagnostic', label: '30초 진단·계산기' },
+  { href: '#tax-schedule', label: '2027 세무 일정' },
+  { href: '#checklist', label: '절세 체크리스트' },
+  { href: '#faq', label: '자주 묻는 질문' },
 ];
 
 const officialLinks = [
+  { href: 'https://www.hometax.go.kr', label: '국세청 홈택스' },
+  { href: 'https://www.wetax.go.kr', label: '위택스 (지방세)' },
   { href: 'https://www.nts.go.kr', label: '국세청' },
-  { href: 'https://www.hometax.go.kr', label: '홈택스' },
   { href: 'https://www.8899.or.kr', label: '노란우산공제' },
-  { href: 'https://www.efund.or.kr', label: '전자기부금영수증' },
+  { href: 'https://taxlaw.nts.go.kr', label: '국세법령정보시스템' },
 ];
 
 function handleSmoothScroll(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
@@ -20,8 +23,7 @@ function handleSmoothScroll(e: React.MouseEvent<HTMLAnchorElement>, href: string
   e.preventDefault();
   const el = document.querySelector(href);
   if (el) {
-    const top = el.getBoundingClientRect().top + window.scrollY - 72;
-    window.scrollTo({ top, behavior: 'smooth' });
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
@@ -31,22 +33,19 @@ export default function Footer() {
   return (
     <footer className={styles.footer} role="contentinfo">
       <div className={styles.inner}>
-        {/* Brand */}
         <div className={styles.brandCol}>
           <div className={styles.logoGroup}>
             <Icon id="receipt" size={20} className={styles.logoIcon} />
-            <span className={styles.brandName}>Mini Tax Guide</span>
+            <span className={styles.brandName}>Mini Tax Guide 2027</span>
           </div>
           <p className={styles.brandDesc}>
-            개인사업자의 세무 준비를 돕는 정보 제공 서비스입니다.
-            업종별 맞춤 세금 일정과 절세 체크리스트로 복잡한 세무 업무를
-            가볍게 시작해 보세요.
+            개인 일반·간이과세·법인사업자·프리랜서를 위한 2027년 종합소득세,
+            법인세 및 상시 부가가치세 절세 솔루션·일정·체크리스트 가이드입니다.
           </p>
         </div>
 
-        {/* Site links */}
         <nav className={styles.linkCol} aria-label="사이트 내 메뉴">
-          <h3 className={styles.colTitle}>메뉴</h3>
+          <h3 className={styles.colTitle}>바로가기</h3>
           <ul className={styles.linkList}>
             {navLinks.map(link => (
               <li key={link.href}>
@@ -62,9 +61,8 @@ export default function Footer() {
           </ul>
         </nav>
 
-        {/* Official links */}
         <nav className={styles.linkCol} aria-label="공식 외부 사이트">
-          <h3 className={styles.colTitle}>공식 사이트</h3>
+          <h3 className={styles.colTitle}>공식 기관</h3>
           <ul className={styles.linkList}>
             {officialLinks.map(link => (
               <li key={link.href}>
@@ -74,7 +72,7 @@ export default function Footer() {
                   rel="noreferrer noopener"
                   className={styles.footerLink}
                 >
-                  {link.label}
+                  <span>{link.label}</span>
                   <Icon id="external-link" size={12} className={styles.extIcon} />
                 </a>
               </li>
@@ -83,14 +81,12 @@ export default function Footer() {
         </nav>
       </div>
 
-      {/* Bottom bar */}
       <div className={styles.bottomBar}>
         <p className={styles.copyright}>
-          © {year} Mini Tax Guide. 개인사업자 세금 정보 가이드.
+          © {year} Mini Tax Guide · 2026~2027 세법 반영 (최종 갱신 2026.12)
         </p>
         <p className={styles.disclaimer}>
-          본 서비스는 일반 정보 제공용이며, 세무 자문을 대체하지 않습니다.
-          세법은 변경될 수 있으므로 실제 신고 전 반드시 공식 기관을 통해 확인하세요.
+          모든 데이터는 브라우저 로컬에만 저장되며, 본 가이드는 세무 자문을 대체하지 않습니다.
         </p>
       </div>
     </footer>

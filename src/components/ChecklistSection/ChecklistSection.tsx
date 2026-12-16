@@ -1,42 +1,43 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import checklistData from '../../data/checklist.json';
-import industriesData from '../../data/industries.json';
-import type { ChecklistItem, CheckedItems, Industry } from '../../types';
+import type {
+  BusinessTypeId,
+  CheckedItems,
+  ChecklistCategory,
+  ChecklistItem,
+  IndustryId,
+} from '../../types';
 import Icon from '../Icon/Icon';
 import styles from './ChecklistSection.module.css';
 
 interface ChecklistSectionProps {
-  selectedIndustry: string | null;
+  selectedBusinessType: BusinessTypeId;
+  selectedIndustry: IndustryId | null;
+  activeProfileLabel: string;
   checkedItems: CheckedItems;
   onCheckItem: (itemId: string, checked: boolean) => void;
+  onResetItems: (itemIds: string[]) => void;
 }
 
 const allItems = (checklistData as { items: ChecklistItem[] }).items;
-const industries = (industriesData as { industries: Industry[] }).industries;
 
-/** 선택된 업종의 checklistIds 순서대로 아이템을 정렬하고 필터링 */
-function getVisibleItems(selectedIndustry: string | null): ChecklistItem[] {
-  if (!selectedIndustry) {
-    return allItems;
-  }
-  const industry = industries.find(i => i.id === selectedIndustry);
-  if (!industry) return allItems;
-
-  const ordered: ChecklistItem[] = [];
-  const seen = new Set<string>();
-
-  // 업종 지정 순서를 따름
-  for (const id of industry.checklistIds) {
-    const item = allItems.find(i => i.id === id);
-    if (item && !seen.has(item.id)) {
-      ordered.push(item);
-      seen.add(item.id);
+function getVisibleItems(
+  businessType: BusinessTypeId,
+  industry: IndustryId | null
+): ChecklistItem[] {
+  return allItems.filter(item => {
+    if (!item.businessTypes.includes(businessType)) return false;
+    if (
+      industry &&
+      !item.industries.includes('all') &&
+      !item.industries.includes(industry)
+    ) {
+      return false;
     }
-  }
-  return ordered;
+    return true;
+  });
 }
 
-/** 준비도 점수 계산: 체크된 weight 합 / 전체 weight 합 × 100 */
 function calcScore(items: ChecklistItem[], checked: CheckedItems): number {
   if (items.length === 0) return 0;
   const total = items.reduce((sum, item) => sum + item.weight, 0);
@@ -47,22 +48,21 @@ function calcScore(items: ChecklistItem[], checked: CheckedItems): number {
 }
 
 function getScoreMessage(score: number): string {
-  if (score === 100) return '완벽한 준비! 세금 신고에 자신 있게 임하세요.';
-  if (score >= 80) return '준비가 잘 되어 있습니다. 남은 항목을 마저 확인해 보세요.';
-  if (score >= 50) return '기본 준비는 되어 있습니다. 빠진 항목을 점검해 보세요.';
-  if (score > 0) return '아직 준비가 더 필요합니다. 하나씩 체크해 나가세요.';
-  return '아직 시작하지 않으셨네요. 위에서부터 차근차근 확인해 보세요.';
+  if (score === 100) return '완벽한 절세 준비! 2027 신고를 자신 있게 진행하세요.';
+  if (score >= 80) return '준비가 아주 잘 되어 있습니다. 남은 핵심 항목만 마무리하세요.';
+  if (score >= 50) return '절반 이상 완료! 미체크 항목의 절세 포인트를 확인해 보세요.';
+  if (score > 0) return '좋은 시작입니다. 2027 핵심 항목부터 우선 체크해 보세요.';
+  return '위에서부터 체크하며 내 사업장 절세 준비도를 점수화해 보세요.';
 }
 
-function getScoreColor(score: number): string {
-  if (score >= 80) return styles.scoreFill__green;
-  if (score >= 50) return styles.scoreFill__yellow;
-  return styles.scoreFill__red;
+function getScoreTone(score: number): 'green' | 'yellow' | 'red' {
+  if (score >= 80) return 'green';
+  if (score >= 50) return 'yellow';
+  return 'red';
 }
 
-/** 카테고리별 그룹핑 */
-function groupByCategory(items: ChecklistItem[]): Map<string, ChecklistItem[]> {
-  const map = new Map<string, ChecklistItem[]>();
+function groupByCategory(items: ChecklistItem[]): Map<ChecklistCategory, ChecklistItem[]> {
+  const map = new Map<ChecklistCategory, ChecklistItem[]>();
   for (const item of items) {
     const group = map.get(item.category) ?? [];
     group.push(item);
@@ -72,29 +72,43 @@ function groupByCategory(items: ChecklistItem[]): Map<string, ChecklistItem[]> {
 }
 
 export default function ChecklistSection({
+  selectedBusinessType,
   selectedIndustry,
+  activeProfileLabel,
   checkedItems,
   onCheckItem,
+  onResetItems,
 }: ChecklistSectionProps) {
-  const visibleItems = useMemo(
-    () => getVisibleItems(selectedIndustry),
-    [selectedIndustry]
+  const [selectedCategory, setSelectedCategory] = useState<'all' | ChecklistCategory>('all');
+
+  const profileItems = useMemo(
+    () => getVisibleItems(selectedBusinessType, selectedIndustry),
+    [selectedBusinessType, selectedIndustry]
   );
 
-  const score = useMemo(
-    () => calcScore(visibleItems, checkedItems),
-    [visibleItems, checkedItems]
-  );
+  const categories = useMemo(() => {
+    const set = new Set<ChecklistCategory>();
+    profileItems.forEach(item => set.add(item.category));
+    return Array.from(set);
+  }, [profileItems]);
 
-  const grouped = useMemo(() => groupByCategory(visibleItems), [visibleItems]);
+  const activeCategory =
+    selectedCategory !== 'all' && !categories.includes(selectedCategory)
+      ? 'all'
+      : selectedCategory;
 
-  const checkedCount = visibleItems.filter(i => checkedItems[i.id]).length;
-  const industryName = selectedIndustry
-    ? industries.find(i => i.id === selectedIndustry)?.name ?? null
-    : null;
+  const displayedItems = useMemo(() => {
+    if (activeCategory === 'all') return profileItems;
+    return profileItems.filter(item => item.category === activeCategory);
+  }, [profileItems, activeCategory]);
+
+  const grouped = useMemo(() => groupByCategory(displayedItems), [displayedItems]);
+  const score = useMemo(() => calcScore(profileItems, checkedItems), [profileItems, checkedItems]);
+  const scoreTone = getScoreTone(score);
+  const checkedCount = profileItems.filter(i => checkedItems[i.id]).length;
 
   const handleReset = () => {
-    visibleItems.forEach(item => onCheckItem(item.id, false));
+    onResetItems(profileItems.map(i => i.id));
   };
 
   return (
@@ -105,35 +119,121 @@ export default function ChecklistSection({
     >
       <div className={styles.inner}>
         {/* Header */}
-        <div className={styles.header}>
-          <div>
+        <div className={styles.headerRow}>
+          <div className={styles.headerText}>
+            <span className="section-eyebrow">STEP 5 · 맞춤 체크리스트</span>
             <h2 id="checklist-title" className="section-title">
-              절세를 위해 미리 확인할 항목
+              절세 · 장부 · 적격증빙 최종 점검
             </h2>
             <p className="section-subtitle">
-              {industryName
-                ? `${industryName} 업종에 맞는 항목을 확인하세요.`
-                : '업종을 선택하면 맞춤 항목만 표시됩니다.'}
+              <strong>{activeProfileLabel}</strong> 맞춤 {profileItems.length}개 항목입니다. {checklistData.notice}
             </p>
           </div>
-          {checkedCount > 0 && (
+
+          <div className={`${styles.headerActions} no-print`}>
             <button
-              className="btn btn-ghost btn-sm"
-              onClick={handleReset}
-              aria-label="체크 항목 전체 초기화"
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => window.print()}
             >
-              초기화
+              <Icon id="printer" size={15} />
+              <span>PDF / 인쇄</span>
             </button>
-          )}
+            {checkedCount > 0 && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={handleReset}
+                aria-label="현재 체크 항목 초기화"
+              >
+                <Icon id="rotate-ccw" size={15} />
+                <span>초기화</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Source note */}
-        <p className={styles.sourceNote}>
-          출처: {checklistData.sourceName} · {checklistData.notice}
-        </p>
+        {/* Category Filter Pills */}
+        <div
+          className={`${styles.catStrip} scroll-strip no-print`}
+          role="tablist"
+          aria-label="체크리스트 카테고리 필터"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === 'all'}
+            className={`${styles.catPill} ${activeCategory === 'all' ? styles.catPillActive : ''}`}
+            onClick={() => setSelectedCategory('all')}
+          >
+            전체 ({profileItems.length})
+          </button>
+          {categories.map(cat => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === cat}
+              className={`${styles.catPill} ${activeCategory === cat ? styles.catPillActive : ''}`}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
 
+        {/* Main Layout: Score card appears FIRST on mobile, sticky RIGHT rail on desktop */}
         <div className={styles.layout}>
-          {/* Checklist items */}
+          {/* Score Panel */}
+          <aside className={styles.scorePanel} aria-label="세금 준비도 점수">
+            <div className={styles.scoreMobileRow}>
+              <div className={styles.scoreCircleWrap}>
+                <svg
+                  viewBox="0 0 36 36"
+                  className={styles.scoreCircle}
+                  aria-hidden="true"
+                >
+                  <path
+                    className={styles.circleBg}
+                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                  />
+                  <path
+                    className={`${styles.circleFill} ${styles[`stroke_${scoreTone}`]}`}
+                    strokeDasharray={`${score}, 100`}
+                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                  />
+                </svg>
+                <div className={styles.scoreNumber} aria-live="polite">
+                  <span className={`${styles.scoreValue} num`}>{score}</span>
+                  <span className={styles.scoreUnit}>점</span>
+                </div>
+              </div>
+
+              <div className={styles.scoreMetaCol}>
+                <h3 className={styles.scorePanelTitle}>절세 준비도</h3>
+                <p className={styles.scoreStats}>
+                  <strong className="num">{checkedCount}</strong> /{' '}
+                  <span className="num">{profileItems.length}</span> 항목 완료
+                </p>
+                <div
+                  className={styles.progressBar}
+                  role="progressbar"
+                  aria-valuenow={score}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`준비도 ${score}점`}
+                >
+                  <div
+                    className={`${styles.progressFill} ${styles[`fill_${scoreTone}`]}`}
+                    style={{ width: `${score}%` }}
+                  />
+                </div>
+                <p className={styles.scoreMessage}>{getScoreMessage(score)}</p>
+              </div>
+            </div>
+          </aside>
+
+          {/* Checklist Items */}
           <div className={styles.checklistArea}>
             {Array.from(grouped.entries()).map(([category, items]) => (
               <div key={category} className={styles.categoryGroup}>
@@ -142,7 +242,10 @@ export default function ChecklistSection({
                   {items.map(item => {
                     const checked = !!checkedItems[item.id];
                     return (
-                      <li key={item.id} className={`${styles.item} ${checked ? styles.itemChecked : ''}`}>
+                      <li
+                        key={item.id}
+                        className={`${styles.item} ${checked ? styles.itemChecked : ''}`}
+                      >
                         <label className={styles.itemLabel} htmlFor={`check-${item.id}`}>
                           <input
                             type="checkbox"
@@ -153,15 +256,21 @@ export default function ChecklistSection({
                             aria-describedby={`desc-${item.id}`}
                           />
                           <span className={styles.checkmark} aria-hidden="true">
-                            {checked && <Icon id="check-circle" size={16} />}
+                            {checked && <Icon id="check" size={14} />}
                           </span>
                           <div className={styles.itemText}>
-                            <span className={styles.itemTitle}>{item.title}</span>
-                            <span
-                              id={`desc-${item.id}`}
-                              className={styles.itemDesc}
-                            >
+                            <div className={styles.itemTitleRow}>
+                              <span className={styles.itemTitle}>{item.title}</span>
+                              {item.is2027Highlight && (
+                                <span className={styles.highlightBadge}>2027 핵심</span>
+                              )}
+                            </div>
+                            <span id={`desc-${item.id}`} className={styles.itemDesc}>
                               {item.description}
+                            </span>
+                            <span className={styles.itemTip}>
+                              <Icon id="sparkles" size={13} className={styles.tipIcon} />
+                              <span>{item.savingTip}</span>
                             </span>
                           </div>
                         </label>
@@ -172,58 +281,6 @@ export default function ChecklistSection({
               </div>
             ))}
           </div>
-
-          {/* Score panel (sticky on desktop) */}
-          <aside className={styles.scorePanel} aria-label="세금 준비도 점수">
-            <h3 className={styles.scorePanelTitle}>나의 준비도</h3>
-
-            {/* Circular score */}
-            <div className={styles.scoreCircleWrap}>
-              <svg
-                viewBox="0 0 36 36"
-                className={styles.scoreCircle}
-                aria-hidden="true"
-              >
-                <path
-                  className={styles.circleBg}
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                />
-                <path
-                  className={`${styles.circleFill} ${getScoreColor(score)}`}
-                  strokeDasharray={`${score}, 100`}
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                />
-              </svg>
-              <div className={styles.scoreNumber} aria-live="polite">
-                <span className={styles.scoreValue}>{score}</span>
-                <span className={styles.scoreUnit}>점</span>
-              </div>
-            </div>
-
-            {/* Progress bar */}
-            <div
-              className={styles.progressBar}
-              role="progressbar"
-              aria-valuenow={score}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={`준비도 ${score}점`}
-            >
-              <div
-                className={`${styles.progressFill} ${getScoreColor(score)}`}
-                style={{ width: `${score}%` }}
-              />
-            </div>
-
-            <p className={styles.scoreMessage}>{getScoreMessage(score)}</p>
-
-            <div className={styles.scoreStats}>
-              <span className={styles.statsValue}>{checkedCount}</span>
-              <span className={styles.statsSeparator}>/</span>
-              <span>{visibleItems.length}</span>
-              <span className={styles.statsLabel}>항목 완료</span>
-            </div>
-          </aside>
         </div>
       </div>
     </section>

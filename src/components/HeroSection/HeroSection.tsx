@@ -1,140 +1,192 @@
 import { useMemo } from 'react';
+import businessTypesData from '../../data/businessTypes.json';
 import calendarData from '../../data/taxCalendar.json';
-import type { TaxEvent } from '../../types';
+import type {
+  BusinessTypeId,
+  BusinessTypeProfile,
+  IndustryId,
+  TaxEvent,
+} from '../../types';
+import {
+  formatDotDate,
+  getNextTaxEventForProfile,
+} from '../../utils/taxDate';
 import Icon from '../Icon/Icon';
 import styles from './HeroSection.module.css';
 
-/** 오늘 기준 가장 가까운 미래 세금 이벤트를 찾아 D-day 반환 */
-function getNextTaxEvent(): { event: TaxEvent; dDay: number } | null {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = today.getMonth() + 1; // 1-based
-
-  const upcoming = (calendarData as { events: TaxEvent[] }).events
-    .map(event => {
-      // 이번 달 또는 이후 달의 이벤트에 대해 날짜 계산
-      let eventYear = year;
-      let eventMonth = event.month;
-      if (eventMonth < month) {
-        eventYear = year + 1; // 내년으로
-      }
-      const deadline = new Date(
-        eventYear,
-        eventMonth - 1,
-        event.endDay ?? event.startDay
-      );
-      deadline.setHours(23, 59, 59, 999);
-      const msLeft = deadline.getTime() - today.getTime();
-      const dDay = Math.ceil(msLeft / (1000 * 60 * 60 * 24));
-      return { event, dDay };
-    })
-    .filter(({ dDay }) => dDay >= 0)
-    .sort((a, b) => a.dDay - b.dDay);
-
-  return upcoming[0] ?? null;
+interface HeroSectionProps {
+  selectedBusinessType: BusinessTypeId;
+  selectedIndustry: IndustryId | null;
+  onSelectBusinessType: (id: BusinessTypeId) => void;
 }
 
-export default function HeroSection() {
-  const nextEvent = useMemo(() => getNextTaxEvent(), []);
+const businessTypes = (businessTypesData as { types: BusinessTypeProfile[] }).types;
+const allEvents = (calendarData as { events: TaxEvent[] }).events;
+
+const REFORM_HIGHLIGHTS = [
+  { label: '인적용역 원천징수', value: '3.3% → 2.2% (2027)' },
+  { label: '노란우산공제 한도', value: '연 최대 600만 원' },
+  { label: '법인세율 개정', value: '전 구간 +1%p (2027.3 신고)' },
+  { label: '간이과세 · 전자계산서', value: '1억 400만 · 8,000만' },
+];
+
+export default function HeroSection({
+  selectedBusinessType,
+  selectedIndustry,
+  onSelectBusinessType,
+}: HeroSectionProps) {
+  const activeType = useMemo(
+    () => businessTypes.find(t => t.id === selectedBusinessType) ?? businessTypes[0],
+    [selectedBusinessType]
+  );
+
+  const nextInfo = useMemo(
+    () => getNextTaxEventForProfile(allEvents, selectedBusinessType, selectedIndustry),
+    [selectedBusinessType, selectedIndustry]
+  );
 
   const dDayLabel =
-    nextEvent == null
+    nextInfo == null
       ? '—'
-      : nextEvent.dDay === 0
+      : nextInfo.dDay === 0
       ? 'D-Day'
-      : `D-${nextEvent.dDay}`;
+      : `D-${nextInfo.dDay}`;
+
+  const scrollTo = (selector: string) => {
+    const el = document.querySelector(selector);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.bgOverlay} aria-hidden="true" />
 
       <div className={styles.inner}>
-        {/* Text block */}
+        {/* Left: Core Message & Quick Business Type Switcher */}
         <div className={styles.textBlock}>
-          <p className={styles.eyebrow}>개인사업자 세금 가이드</p>
-          <h1 id="hero-title" className={`${styles.title} section-title`}>
-            개인사업자 세금 일정·절세 체크리스트
-          </h1>
-          <p className={styles.subtitle}>
-            업종별 세금 일정과 절세 준비사항을
+          <div className={styles.eyebrowRow}>
+            <span className={styles.eyebrowBadge}>2027 세법 개정 반영</span>
+            <span className={styles.eyebrowText}>종소세 · 법인세 · 상시 부가세 절세</span>
+          </div>
+
+          <h1 id="hero-title" className={styles.title}>
+            사업자 유형·직종별
             <br />
-            한 페이지에서 가볍게 확인하세요.
+            <span className={styles.titleHighlight}>2027 절세 솔루션</span> 한눈에
+          </h1>
+
+          <p className={styles.subtitle}>
+            개인 일반·간이과세·법인·프리랜서별 신고 일정부터 실전 절세 전략,
+            30초 세무 의무·절세액 진단과 체크리스트까지 한 페이지로 준비하세요.
           </p>
+
+          {/* Quick Business Type Segmented Switcher */}
+          <div className={styles.quickSwitchWrap}>
+            <span className={styles.quickSwitchLabel}>사업자 유형 바로 전환</span>
+            <div
+              className={`${styles.quickSwitch} scroll-strip`}
+              role="tablist"
+              aria-label="사업자 유형 빠른 선택"
+            >
+              {businessTypes.map(type => {
+                const isActive = type.id === selectedBusinessType;
+                return (
+                  <button
+                    key={type.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`${styles.quickChip} ${isActive ? styles.quickChipActive : ''}`}
+                    onClick={() => onSelectBusinessType(type.id)}
+                  >
+                    <Icon id={type.iconId} size={15} />
+                    <span>{type.shortName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className={styles.ctaGroup}>
-            <a
-              href="#industry-selection"
-              className="btn btn-accent btn-lg"
-              onClick={e => {
-                e.preventDefault();
-                const el = document.querySelector('#industry-selection');
-                if (el) {
-                  const top = el.getBoundingClientRect().top + window.scrollY - 72;
-                  window.scrollTo({ top, behavior: 'smooth' });
-                }
-              }}
+            <button
+              type="button"
+              className={`btn btn-accent btn-lg ${styles.primaryCta}`}
+              onClick={() => scrollTo('#tax-diagnostic')}
             >
-              내 업종으로 확인하기
-            </a>
-            <a
-              href="#tax-schedule"
-              className="btn btn-outline btn-lg"
-              onClick={e => {
-                e.preventDefault();
-                const el = document.querySelector('#tax-schedule');
-                if (el) {
-                  const top = el.getBoundingClientRect().top + window.scrollY - 72;
-                  window.scrollTo({ top, behavior: 'smooth' });
-                }
-              }}
+              <Icon id="calculator" size={18} />
+              30초 절세·세무 진단하기
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryBtn}
+              onClick={() => scrollTo('#tax-solutions')}
             >
-              이번 달 일정 보기
-            </a>
+              <span>맞춤 절세 전략 보기</span>
+              <Icon id="arrow-right" size={16} />
+            </button>
           </div>
         </div>
 
-        {/* Preview card */}
-        <div className={styles.previewCard} aria-live="polite">
-          <div className={styles.previewHeader}>
-            <div className={styles.previewIconWrap} aria-hidden="true">
-              <Icon id="calendar" size={20} />
+        {/* Right: Personalized Next Tax Event Card */}
+        <aside className={styles.previewCard} aria-live="polite" aria-label="다음 세금 신고 일정">
+          <div className={styles.previewTop}>
+            <div className={styles.previewHeader}>
+              <div className={styles.previewIconWrap} aria-hidden="true">
+                <Icon id="calendar" size={18} />
+              </div>
+              <span className={styles.previewLabel}>내 다음 세금 일정</span>
             </div>
-            <span className={styles.previewLabel}>다음 세금 일정</span>
+            <span className={styles.previewTypeTag}>{activeType.shortName}</span>
           </div>
+
           <div className={styles.previewBody}>
-            <p className={styles.previewDDay}>{dDayLabel}</p>
+            <div className={styles.dDayRow}>
+              <p className={`${styles.previewDDay} num`}>{dDayLabel}</p>
+              {nextInfo && (
+                <span className={`${styles.deadlineChip} num`}>
+                  마감 {formatDotDate(nextInfo.deadline)}
+                </span>
+              )}
+            </div>
             <p className={styles.previewTitle}>
-              {nextEvent?.event.title ?? '일정 없음'}
+              {nextInfo?.event.title ?? '예정된 일정 없음'}
             </p>
-            {nextEvent && (
-              <p className={styles.previewMonth}>
-                {nextEvent.event.month}월{' '}
-                {nextEvent.event.startDay}일
-                {nextEvent.event.endDay && nextEvent.event.endDay !== nextEvent.event.startDay
-                  ? ` ~ ${nextEvent.event.endDay}일`
-                  : ''}
+            {nextInfo?.event.adjustedNote2027 && (
+              <p className={styles.rolloverNote}>
+                <Icon id="info" size={13} />
+                <span>{nextInfo.event.adjustedNote2027}</span>
+              </p>
+            )}
+            {nextInfo && (
+              <p className={styles.previewTip}>
+                <strong>절세 팁:</strong> {nextInfo.event.savingTip}
               </p>
             )}
           </div>
-          <div className={styles.previewFooter}>
-            <Icon id="alert-circle" size={14} />
-            <span>놓치면 가산세가 발생합니다</span>
-          </div>
-        </div>
+
+          <button
+            type="button"
+            className={styles.previewAction}
+            onClick={() => scrollTo('#tax-schedule')}
+          >
+            <span>2027 연간 일정·캘린더(.ics) 저장</span>
+            <Icon id="arrow-right" size={15} />
+          </button>
+        </aside>
       </div>
 
-      {/* Features strip */}
-      <div className={styles.featuresStrip} aria-label="주요 기능">
-        {[
-          { icon: 'briefcase', label: '업종별 맞춤 가이드' },
-          { icon: 'calendar', label: '이번 달 세금 일정' },
-          { icon: 'check-circle', label: '절세 체크리스트' },
-          { icon: 'external-link', label: '공식 자료 바로가기' },
-        ].map(f => (
-          <div key={f.label} className={styles.featureItem}>
-            <Icon id={f.icon} size={18} className={styles.featureIcon} />
-            <span>{f.label}</span>
-          </div>
-        ))}
+      {/* 2027 Tax Reform Highlights Strip */}
+      <div className={styles.reformStrip} aria-label="2027 주요 세법 핵심 요약">
+        <div className={styles.reformInner}>
+          {REFORM_HIGHLIGHTS.map(item => (
+            <div key={item.label} className={styles.reformItem}>
+              <span className={styles.reformLabel}>{item.label}</span>
+              <strong className={`${styles.reformValue} num`}>{item.value}</strong>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

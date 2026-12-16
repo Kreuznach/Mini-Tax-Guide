@@ -1,0 +1,429 @@
+.section {
+  padding: var(--section-pad-y) 0;
+  background-color: var(--color-surface);
+}
+
+.inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--container-pad-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.blockHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepNum {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: var(--weight-bold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.blockTitle {
+  font-size: 1.05rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-on-surface);
+}
+
+.optionalNote {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-on-surface-secondary);
+}
+
+/* Axis 1: Business Type Grid */
+.typeGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .typeGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (min-width: 960px) {
+  .typeGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.typeCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 8px;
+  padding: 1.05rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface-card);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.typeCard:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.typeCardSelected {
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface-card));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+.typeTop {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.typeIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-neutral-100);
+  color: var(--color-on-surface-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.typeIconSelected {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.typeBadge {
+  font-size: 0.7rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-on-surface-secondary);
+  background-color: var(--color-neutral-100);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.typeName {
+  font-size: 1rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-on-surface);
+  margin-top: 2px;
+}
+
+.typeTagline {
+  font-size: 0.8125rem;
+  color: var(--color-on-surface-secondary);
+  line-height: 1.45;
+}
+
+.selectedIndicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-accent);
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* Axis 2: Industry Grid (Mobile 2-col compact cards, Desktop 4-col) */
+.industryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 720px) {
+  .industryGrid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+}
+
+.industryCard {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 8px;
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-surface-card);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+@media (min-width: 600px) {
+  .industryCard {
+    padding: 1rem;
+  }
+}
+
+.industryCard:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.industryCardSelected {
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface-card));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.industryIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-neutral-100);
+  color: var(--color-on-surface-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.industryIconSelected {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.industryBody {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.industryName {
+  font-size: 0.9rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-on-surface);
+}
+
+.industryDesc {
+  font-size: 0.76rem;
+  color: var(--color-on-surface-secondary);
+  line-height: 1.4;
+}
+
+/* Live Combined Briefing Panel */
+.briefing {
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-accent);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.15rem, 3vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.briefingHead {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (min-width: 680px) {
+  .briefingHead {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.briefingTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.briefingEyebrow {
+  font-size: 0.75rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-accent);
+}
+
+.briefingTitle {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-on-surface);
+}
+
+.briefingActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cycleGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 680px) {
+  .cycleGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.cycleBox {
+  background-color: var(--color-neutral-100);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cycleLabel {
+  font-size: 0.72rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-on-surface-secondary);
+}
+
+.cycleText {
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-on-surface);
+  line-height: 1.45;
+}
+
+.pointsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (min-width: 768px) {
+  .pointsGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+.pointCol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pointColTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.92rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-on-surface);
+}
+
+.pointIcon {
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.pointList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pointItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--color-on-surface-secondary);
+  line-height: 1.5;
+}
+
+.checkIcon {
+  color: var(--color-accent);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.industryTips {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tipLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--color-on-surface-secondary);
+  line-height: 1.55;
+}
+
+.tipBadgeVat,
+.tipBadgeIncome {
+  font-size: 0.7rem;
+  font-weight: var(--weight-bold);
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.tipBadgeVat {
+  background-color: var(--color-vat-bg);
+  color: var(--color-vat);
+}
+
+.tipBadgeIncome {
+  background-color: var(--color-income-bg);
+  color: var(--color-income);
+}
+
+.thresholdCaption {
+  font-size: 0.76rem;
+  color: var(--color-on-surface-muted);
+  background-color: var(--color-neutral-100);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  line-height: 1.5;
+}

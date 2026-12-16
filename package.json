@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "test": "vitest run",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "deploy:pages": "npm run build && npx wrangler pages deploy dist --project-name mini-tax-guide",
     "deploy:workers": "npm run build && npx wrangler deploy",
@@ -26,9 +27,10 @@
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.7",
     "typescript": "^5.4.5",
-    "vite": "^5.3.1"
+    "vite": "^5.3.1",
+    "vitest": "^2.1.8"
   },
   "pwa": {
-    "iconPath": "/src/img/fav.png"
+    "iconPath": "/fav.png"
   }
 }

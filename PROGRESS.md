@@ -1,85 +1,30 @@
 # Mini Tax Guide — 진행 현황 (PROGRESS)
 
-> 마지막 업데이트: 2026년
+> 마지막 업데이트: 2026년 12월 16일 (2027 에디션 전면 고도화 완료)
 
 ---
 
-## MVP1 체크리스트
+## ✅ v2.0 (2027 에디션) 고도화 완료 내역
 
-### ✅ 완료
+### 1. 2026~2027 확정 세법 전수 교정 및 확장
+- [x] 개인지방소득세 신고 기한 교정 (6월 오기 → **5월 31일**, 성실신고 6월 30일)
+- [x] 원천세 신고 기한 교정 (말일 오기 → **익월 10일**) 및 사업소득 간이지급명세서 **매월 제출** 교정
+- [x] 간편장부 업종별 기준 교정 (도소매 3억 / 음식·숙박·제조·IT사업자 1.5억 / 서비스·임대·프리랜서 7,500만 / 전문직 무조건 복식)
+- [x] 부가가치세 과세기간 개인 일반(1~6월/7~12월) vs 법인(분기) vs 간이(연 1회·1억 400만·4,800만 납부면제) 명확화
+- [x] 2027 핵심 개정 반영: 인적용역 원천징수 `3.3% → 2.2%`, 노란우산공제 `최대 600만 원`(법인대표 총급여 8,000만 이하), 법인세율 `+1%p`, 신용카드 매출세액공제 한도 `500만 원`
+- [x] 2027년 주말·공휴일 순연 기한(1/11, 2/1, 4/26, 7/12, 7/26 등) 반영
+- [x] 잘못된 `efund.or.kr` 링크 제거 → **위택스(`wetax.go.kr`)**, **국세법령정보시스템(`taxlaw.nts.go.kr`)** 추가
 
-#### 📁 프로젝트 설정 파일
-- [x] `package.json` — React 18 + Vite 5 + TypeScript 5
-- [x] `vite.config.ts` — Vite 빌드 설정
-- [x] `tsconfig.json` / `tsconfig.node.json` — TypeScript 설정
-- [x] `index.html` — 진입점, Google Fonts (Sora + Work Sans)
-- [x] `.gitignore` — `html/` 목업 폴더 제외
-- [x] `vercel.json` — SPA 리라이트 규칙
-- [x] `wrangler.toml` — Cloudflare Workers 정적 자산 배포 설정
-- [x] `public/_redirects` — Cloudflare Pages SPA 리다이렉트 규칙
+### 2. 핵심 신규 기능 및 2축 개인화
+- [x] **사업자 유형(개인 일반·간이·법인·프리랜서) × 업종(8종)** 2축 맞춤 설정 (`ProfileSetupSection`)
+- [x] **2027 절세 솔루션 허브 + 부가세 매입세액 공제/불공제 판별표** (`TaxSolutionsSection`)
+- [x] **30초 세무 의무 & 절세액 진단 시뮬레이터** (`TaxDiagnosticSection`)
+- [x] **2027 세무 일정 `.ics` 캘린더 다운로드** (`src/utils/icsExport.ts`)
+- [x] **체크리스트 PDF / 인쇄 스타일시트** (`@media print`) 및 22개 실전 항목 확대
 
-#### 📊 정적 데이터 파일 (`src/data/`)
-- [x] `taxCalendar.json` — 연간 세금 일정 20개 이벤트
-- [x] `industries.json` — 8개 업종 정의
-- [x] `checklist.json` — 13개 체크리스트 항목 (가중치 포함)
-- [x] `officialLinks.json` — 4개 공식 링크
-
-#### 🏗️ 기반 파일
-- [x] `src/vite-env.d.ts`
-- [x] `src/types/index.ts` — 전체 TypeScript 타입
-- [x] `src/hooks/useLocalStorage.ts` — localStorage 훅
-- [x] `src/hooks/useTheme.ts` — 다크모드 토글 훅
-- [x] `src/styles/global.css` — CSS 변수, 리셋, 유틸리티
-
-#### 🧩 컴포넌트
-- [x] `Icon/Icon.tsx` — SVG 인라인 아이콘 (20종)
-- [x] `Header/Header.tsx` — 스티키 네비, 다크모드, 모바일 메뉴
-- [x] `HeroSection/HeroSection.tsx` — D-day 카드, 그라데이션 배경
-- [x] `IndustrySelectorSection/` — 업종 선택 그리드 + 하이라이트 패널
-- [x] `TaxCalendarSection/` — 월별 세금 일정 + 드롭다운
-- [x] `ChecklistSection/` — 체크리스트 + SVG 원형 점수 차트
-- [x] `OfficialLinksSection/` — 공식 링크 + 면책 고지
-- [x] `Footer/Footer.tsx` — 브랜드, 네비, 외부 링크, 저작권
-
-#### 🔗 앱 조합
-- [x] `src/App.tsx` — 전역 상태 관리, 컴포넌트 연결
-- [x] `src/main.tsx` — React 앱 진입점
-
-#### 📄 문서
-- [x] `README.md` 업데이트
-- [x] `PROGRESS.md` (이 파일)
-
----
-
-## 📦 빌드 검증
-
-| 단계 | 상태 |
-|------|------|
-| `npm install` | ✅ 완료 |
-| `npm run build` (TypeScript 오류 없음) | ✅ 완료 — 53 modules, JS 183 kB / CSS 31 kB |
-| `npm run dev` (개발 서버 정상 실행) | ⬜ 미실행 |
-| Vercel 배포 테스트 | ⬜ 미실행 |
-
----
-
-## 🔮 MVP2 로드맵
-
-| 기능 | 우선순위 | 상태 |
-|------|---------|------|
-| `.ics` 세금 일정 캘린더 다운로드 | 높음 | ⬜ |
-| 업종별 세금 계산기 (추정 세액) | 높음 | ⬜ |
-| "절세 준비 PDF 저장" 기능 | 중간 | ⬜ |
-| 카카오톡/링크 공유 버튼 | 중간 | ⬜ |
-| 세무사 제휴 문의 CTA | 중간 | ⬜ |
-| 블로그형 세금 콘텐츠 | 낮음 | ⬜ |
-| 업종별 상세 페이지 | 낮음 | ⬜ |
-| Google Analytics / 로그 수집 | 낮음 | ⬜ |
-
----
-
-## ⚠️ 알려진 제한 사항
-
-1. **세법 최신성**: `taxCalendar.json`은 최근 국세청 공고 기준이지만, 신고 기한 변경 시 수동 업데이트 필요
-2. **간이과세 기준**: 간이과세자 부가세 신고 주기는 업종에 따라 다를 수 있음
-3. **체크리스트 범위**: 현재 13개 항목으로 구성되어 있으며, 업종별 세부 항목 확대 예정
-4. **접근성**: ARIA 기본 구현 완료; 스크린 리더 전체 테스트 미수행
+### 3. UI/UX 및 모바일 친화 전면 개편
+- [x] **모바일 하단 5탭 빠른 네비게이션** (`MobileBottomNav`, IntersectionObserver 활성 추적, safe-area 대응)
+- [x] **모바일 최상단 준비도 점수 카드**, 가로 스냅 스크롤 필(Pill) 탭/월 선택 바, 최소 44px 터치 타깃
+- [x] Hero `.btn-outline` CSS Modules 가독성 버그 및 D-Day `Math.ceil` 당일 오표시 버그 수정
+- [x] `Pretendard Variable` 한글 웹폰트 적용, `public/fav.png` + `public/favicon.svg` 404 수정
+- [x] 중복 `BookkeepingSection`·`DisclaimerSection` 통합 정리

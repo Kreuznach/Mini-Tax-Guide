@@ -3,7 +3,8 @@
   top: 0;
   z-index: 100;
   width: 100%;
-  background-color: var(--color-surface);
+  background-color: color-mix(in srgb, var(--color-surface-elevated) 92%, transparent);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
   transition: background-color var(--transition-base);
 }
@@ -14,30 +15,49 @@
   justify-content: space-between;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 0 var(--space-xl);
+  padding: 0 var(--container-pad-x);
   height: var(--nav-height);
-  gap: var(--space-lg);
+  gap: var(--space-md);
 }
 
-/* Logo */
+/* Brand */
 .logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 8px;
   font-family: var(--font-heading);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
+  font-size: 0.95rem;
+  font-weight: var(--weight-bold);
   color: var(--color-on-surface);
   flex-shrink: 0;
-  transition: color var(--transition-fast);
 }
 
-.logo:hover {
-  color: var(--color-accent);
+.logoMark {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.logoIcon {
+.logoText {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.yearBadge {
+  font-size: 0.68rem;
+  font-weight: var(--weight-bold);
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent-soft);
   color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Desktop nav */
@@ -45,7 +65,7 @@
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .desktopNav {
     display: flex;
     align-items: center;
@@ -57,16 +77,17 @@
 .navList {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: 2px;
 }
 
 .navLink {
-  padding: var(--space-sm) var(--space-md);
+  padding: 8px 12px;
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   color: var(--color-on-surface-secondary);
   border-radius: var(--radius-sm);
   transition: color var(--transition-fast), background-color var(--transition-fast);
+  white-space: nowrap;
 }
 
 .navLink:hover {
@@ -78,37 +99,74 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 6px;
   flex-shrink: 0;
+  min-width: 0;
 }
 
-.themeBtn {
-  padding: var(--space-sm);
-  border-radius: var(--radius-sm);
-  color: var(--color-on-surface-secondary);
-}
-
-.themeBtn:hover {
-  color: var(--color-on-surface);
-  background-color: var(--color-neutral-100);
-}
-
-.ctaBtn {
+.profilePill {
   display: none;
+  align-items: center;
+  gap: 6px;
+  max-width: 190px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-neutral-100);
+  border: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-on-surface);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
-@media (min-width: 768px) {
-  .ctaBtn {
+@media (min-width: 640px) {
+  .profilePill {
     display: inline-flex;
   }
 }
 
-.menuBtn {
-  padding: var(--space-sm);
-  color: var(--color-on-surface-secondary);
+@media (min-width: 960px) {
+  .profilePill {
+    max-width: 210px;
+  }
 }
 
-@media (min-width: 768px) {
+.profilePill:hover {
+  border-color: var(--color-accent);
+}
+
+.profileDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.profileText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iconBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-on-surface-secondary);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.iconBtn:hover {
+  color: var(--color-on-surface);
+  background-color: var(--color-neutral-100);
+}
+
+@media (min-width: 960px) {
   .menuBtn {
     display: none;
   }
@@ -121,20 +179,22 @@
   left: 0;
   right: 0;
   bottom: 0;
+  height: calc(100dvh - var(--nav-height));
   background-color: var(--color-surface);
   z-index: 99;
   display: flex;
   flex-direction: column;
-  padding: var(--space-xl);
-  gap: var(--space-2xl);
+  padding: var(--space-lg) var(--container-pad-x) calc(var(--bottom-nav-height) + var(--space-xl));
+  gap: var(--space-lg);
   border-top: 1px solid var(--color-border);
-  animation: slideDown 0.2s ease;
+  overflow-y: auto;
+  animation: slideDown 0.18s ease;
 }
 
 @keyframes slideDown {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
@@ -142,23 +202,48 @@
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .mobileOverlay {
     display: none;
   }
 }
 
+.mobileProfileBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.mobileProfileLabel {
+  font-size: var(--text-xs);
+  color: var(--color-on-surface-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.mobileProfileValue {
+  font-size: var(--text-sm);
+  color: var(--color-accent);
+  font-weight: var(--weight-bold);
+}
+
 .mobileNavList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: 4px;
 }
 
 .mobileNavLink {
-  display: block;
-  padding: var(--space-md) var(--space-lg);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-medium);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
   color: var(--color-on-surface);
   border-radius: var(--radius-md);
   transition: background-color var(--transition-fast);
@@ -168,8 +253,12 @@
   background-color: var(--color-neutral-100);
 }
 
+.mobileArrow {
+  color: var(--color-on-surface-muted);
+}
+
 .mobileFooter {
   margin-top: auto;
-  padding-top: var(--space-xl);
+  padding-top: var(--space-lg);
   border-top: 1px solid var(--color-border);
 }
