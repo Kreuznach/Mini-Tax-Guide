@@ -15,8 +15,8 @@ export default function FaqSection({
   selectedBusinessType,
   activeProfileLabel,
 }: FaqSectionProps) {
-  const [openId, setOpenId] = useState<string | null>(allFaqs[0]?.id ?? null);
-  const [onlyMyType, setOnlyMyType] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [onlyMyType, setOnlyMyType] = useState(true);
 
   const visibleFaqs = useMemo(() => {
     if (!onlyMyType) return allFaqs;

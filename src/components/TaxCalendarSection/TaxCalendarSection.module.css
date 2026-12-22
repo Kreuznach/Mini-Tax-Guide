@@ -68,6 +68,12 @@
   color: #ffffff;
 }
 
+.filterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .filterToggle {
   display: inline-flex;
   align-items: center;
@@ -141,6 +147,10 @@
   font-size: 0.76rem;
   color: var(--color-on-surface-muted);
   line-height: 1.5;
+}
+
+.sourceNote a {
+  text-decoration: underline;
 }
 
 /* Empty state */
@@ -219,6 +229,11 @@
   background-color: var(--color-other-bg);
 }
 
+.typePrep {
+  color: var(--color-on-surface-secondary);
+  background-color: var(--color-neutral-200);
+}
+
 .urgentBadge {
   display: inline-flex;
   align-items: center;
@@ -240,13 +255,14 @@
   color: var(--color-on-surface-secondary);
 }
 
-.rolloverBadge {
-  font-size: 0.72rem;
+.rolloverNote {
+  width: fit-content;
+  font-size: 0.76rem;
   font-weight: var(--weight-semibold);
   color: var(--color-warning);
   background-color: var(--color-warning-bg);
   padding: 2px 8px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
 }
 
 .eventTitle {

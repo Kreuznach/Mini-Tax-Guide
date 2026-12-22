@@ -7,6 +7,7 @@ import type {
   ChecklistItem,
   IndustryId,
 } from '../../types';
+import Disclosure from '../Disclosure/Disclosure';
 import Icon from '../Icon/Icon';
 import styles from './ChecklistSection.module.css';
 
@@ -18,6 +19,9 @@ interface ChecklistSectionProps {
   onCheckItem: (itemId: string, checked: boolean) => void;
   onResetItems: (itemIds: string[]) => void;
 }
+
+/** 처음에는 중요한 순서로 이만큼만 보여 주고 나머지는 '더 보기'로 펼침 */
+const INITIAL_COUNT = 5;
 
 const allItems = (checklistData as { items: ChecklistItem[] }).items;
 
@@ -81,6 +85,8 @@ export default function ChecklistSection({
 }: ChecklistSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<'all' | ChecklistCategory>('all');
 
+  const [showAll, setShowAll] = useState(false);
+
   const profileItems = useMemo(
     () => getVisibleItems(selectedBusinessType, selectedIndustry),
     [selectedBusinessType, selectedIndustry]
@@ -101,6 +107,23 @@ export default function ChecklistSection({
     if (activeCategory === 'all') return profileItems;
     return profileItems.filter(item => item.category === activeCategory);
   }, [profileItems, activeCategory]);
+
+  const topItemIds = useMemo(() => {
+    // 업종을 고르지 않았다면 특정 업종 전용 항목보다 모두에게 해당하는 항목을 먼저 보여 줌
+    const isIndustryOnly = (item: ChecklistItem) =>
+      !selectedIndustry && !item.industries.includes('all');
+    return new Set(
+      [...displayedItems]
+        .sort(
+          (a, b) =>
+            Number(isIndustryOnly(a)) - Number(isIndustryOnly(b)) || b.weight - a.weight
+        )
+        .slice(0, INITIAL_COUNT)
+        .map(item => item.id)
+    );
+  }, [displayedItems, selectedIndustry]);
+  const hiddenCount = displayedItems.length - topItemIds.size;
+  const isCollapsed = (item: ChecklistItem) => !showAll && !topItemIds.has(item.id);
 
   const grouped = useMemo(() => groupByCategory(displayedItems), [displayedItems]);
   const score = useMemo(() => calcScore(profileItems, checkedItems), [profileItems, checkedItems]);
@@ -126,7 +149,7 @@ export default function ChecklistSection({
               절세 · 장부 · 적격증빙 최종 점검
             </h2>
             <p className="section-subtitle">
-              <strong>{activeProfileLabel}</strong> 맞춤 {profileItems.length}개 항목입니다. {checklistData.notice}
+              <strong>{activeProfileLabel}</strong> 맞춤 {profileItems.length}개 중 중요한 것부터 보여 드립니다. {checklistData.notice}
             </p>
           </div>
 
@@ -236,7 +259,10 @@ export default function ChecklistSection({
           {/* Checklist Items */}
           <div className={styles.checklistArea}>
             {Array.from(grouped.entries()).map(([category, items]) => (
-              <div key={category} className={styles.categoryGroup}>
+              <div
+                key={category}
+                className={`${styles.categoryGroup} ${items.every(isCollapsed) ? styles.collapsed : ''}`}
+              >
                 <h3 className={styles.categoryTitle}>{category}</h3>
                 <ul className={styles.itemList}>
                   {items.map(item => {
@@ -244,7 +270,7 @@ export default function ChecklistSection({
                     return (
                       <li
                         key={item.id}
-                        className={`${styles.item} ${checked ? styles.itemChecked : ''}`}
+                        className={`${styles.item} ${checked ? styles.itemChecked : ''} ${isCollapsed(item) ? styles.collapsed : ''}`}
                       >
                         <label className={styles.itemLabel} htmlFor={`check-${item.id}`}>
                           <input
@@ -253,7 +279,6 @@ export default function ChecklistSection({
                             className={styles.checkbox}
                             checked={checked}
                             onChange={e => onCheckItem(item.id, e.target.checked)}
-                            aria-describedby={`desc-${item.id}`}
                           />
                           <span className={styles.checkmark} aria-hidden="true">
                             {checked && <Icon id="check" size={14} />}
@@ -265,21 +290,33 @@ export default function ChecklistSection({
                                 <span className={styles.highlightBadge}>2027 핵심</span>
                               )}
                             </div>
-                            <span id={`desc-${item.id}`} className={styles.itemDesc}>
-                              {item.description}
-                            </span>
-                            <span className={styles.itemTip}>
-                              <Icon id="sparkles" size={13} className={styles.tipIcon} />
-                              <span>{item.savingTip}</span>
-                            </span>
                           </div>
                         </label>
+                        <div className={styles.itemMore}>
+                          <Disclosure label="자세히 보기" context={item.title}>
+                            <p className={styles.itemDesc}>{item.description}</p>
+                            <p className={styles.itemTip}>
+                              <Icon id="sparkles" size={13} className={styles.tipIcon} />
+                              <span>{item.savingTip}</span>
+                            </p>
+                          </Disclosure>
+                        </div>
                       </li>
                     );
                   })}
                 </ul>
               </div>
             ))}
+            {hiddenCount > 0 && (
+              <button
+                type="button"
+                className="btn btn-outline btn-md no-print"
+                aria-expanded={showAll}
+                onClick={() => setShowAll(prev => !prev)}
+              >
+                {showAll ? '중요한 것만 보기' : `나머지 ${hiddenCount}개 더 보기`}
+              </button>
+            )}
           </div>
         </div>
       </div>

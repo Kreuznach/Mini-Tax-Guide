@@ -7,7 +7,12 @@ import type {
   TaxEventType,
 } from '../../types';
 import { downloadTaxCalendarIcs } from '../../utils/icsExport';
-import { filterEventsForProfile, formatEventRange } from '../../utils/taxDate';
+import {
+  filterEventsForProfile,
+  formatDeadline,
+  getDeadlineMonth,
+} from '../../utils/taxDate';
+import Disclosure from '../Disclosure/Disclosure';
 import Icon from '../Icon/Icon';
 import styles from './TaxCalendarSection.module.css';
 
@@ -27,7 +32,9 @@ const TYPE_META: Record<TaxEventType, { label: string; colorClass: string }> = {
   income: { label: '종합소득세', colorClass: styles.typeIncome },
   corporate: { label: '법인세', colorClass: styles.typeCorporate },
   withholding: { label: '원천세', colorClass: styles.typeWithholding },
-  other: { label: '지급명세·현황', colorClass: styles.typeOther },
+  local: { label: '지방세', colorClass: styles.typeOther },
+  other: { label: '명세서·기타', colorClass: styles.typeOther },
+  prep: { label: '미리 준비', colorClass: styles.typePrep },
 };
 
 export default function TaxCalendarSection({
@@ -39,17 +46,23 @@ export default function TaxCalendarSection({
 }: TaxCalendarSectionProps) {
   const [viewMode, setViewMode] = useState<'month' | 'year'>('month');
   const [onlyMyType, setOnlyMyType] = useState<boolean>(true);
+  const [includePayroll, setIncludePayroll] = useState<boolean>(true);
   const [icsFeedback, setIcsFeedback] = useState<boolean>(false);
 
   const scopedEvents = useMemo(() => {
-    if (!onlyMyType) return allEvents;
-    return filterEventsForProfile(allEvents, selectedBusinessType, selectedIndustry);
-  }, [onlyMyType, selectedBusinessType, selectedIndustry]);
+    const events = onlyMyType
+      ? filterEventsForProfile(allEvents, selectedBusinessType, selectedIndustry)
+      : allEvents;
+    return includePayroll ? events : events.filter(e => !e.payrollOnly);
+  }, [onlyMyType, includePayroll, selectedBusinessType, selectedIndustry]);
+
+  // 프리랜서처럼 직원·외주 일정이 없는 유형에서는 버튼을 숨김
+  const canTogglePayroll = !onlyMyType || selectedBusinessType !== 'freelancer';
 
   const monthUrgentSet = useMemo(() => {
     const set = new Set<number>();
     scopedEvents.forEach(ev => {
-      if (ev.urgent) set.add(ev.month);
+      if (ev.urgent) set.add(getDeadlineMonth(ev));
     });
     return set;
   }, [scopedEvents]);
@@ -58,14 +71,13 @@ export default function TaxCalendarSection({
     if (viewMode === 'year') {
       return scopedEvents.filter(e => e.urgent);
     }
-    return scopedEvents.filter(e => e.month === selectedMonth);
+    return scopedEvents.filter(e => getDeadlineMonth(e) === selectedMonth);
   }, [scopedEvents, viewMode, selectedMonth]);
 
   const handleDownloadIcs = () => {
-    const targetEvents = scopedEvents.length > 0 ? scopedEvents : allEvents;
     const filename = `mini-tax-guide-2027-${selectedBusinessType}.ics`;
     downloadTaxCalendarIcs(
-      targetEvents,
+      scopedEvents,
       filename,
       `2027 세무일정 (${activeProfileLabel})`
     );
@@ -88,7 +100,7 @@ export default function TaxCalendarSection({
               놓치면 가산세! 2027년 맞춤 세금 일정
             </h2>
             <p className="section-subtitle">
-              주말·공휴일 순연 기한까지 반영한 2027년 일정입니다. 캘린더 파일(.ics)로 휴대폰에 3일 전 알림을 저장하세요.
+              모든 날짜는 주말·공휴일을 반영한 <strong>마감일</strong>입니다. 휴대폰 캘린더에 저장하면 마감 3일 전과 당일 오전 9시에 알려 줍니다.
             </p>
           </div>
 
@@ -125,15 +137,28 @@ export default function TaxCalendarSection({
             </button>
           </div>
 
-          <button
-            type="button"
-            className={`${styles.filterToggle} ${onlyMyType ? styles.filterToggleActive : ''}`}
-            onClick={() => setOnlyMyType(prev => !prev)}
-            aria-pressed={onlyMyType}
-          >
-            <Icon id="sliders" size={14} />
-            <span>{onlyMyType ? `${activeProfileLabel} 일정` : '전체 사업자 일정'}</span>
-          </button>
+          <div className={styles.filterGroup}>
+            {canTogglePayroll && (
+              <button
+                type="button"
+                className={`${styles.filterToggle} ${includePayroll ? styles.filterToggleActive : ''}`}
+                onClick={() => setIncludePayroll(prev => !prev)}
+                aria-pressed={includePayroll}
+              >
+                {includePayroll && <Icon id="check" size={14} />}
+                <span>직원·외주비 일정 포함</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className={`${styles.filterToggle} ${onlyMyType ? styles.filterToggleActive : ''}`}
+              onClick={() => setOnlyMyType(prev => !prev)}
+              aria-pressed={onlyMyType}
+            >
+              <Icon id="sliders" size={14} />
+              <span>{onlyMyType ? `${activeProfileLabel} 일정` : '전체 사업자 일정'}</span>
+            </button>
+          </div>
         </div>
 
         {/* Touch-friendly 1~12 Month Pill Strip */}
@@ -170,7 +195,11 @@ export default function TaxCalendarSection({
 
         {/* Source Note */}
         <p className={styles.sourceNote}>
-          출처: {calendarData.sourceName} · {calendarData.notice}
+          출처:{' '}
+          <a href={calendarData.sourceUrl} target="_blank" rel="noopener noreferrer">
+            {calendarData.sourceName}
+          </a>{' '}
+          · {calendarData.notice}
         </p>
 
         {/* Event Cards */}
@@ -213,45 +242,47 @@ export default function TaxCalendarSection({
                     )}
                     <span className={`${styles.dateRange} num`}>
                       <Icon id="calendar" size={14} />
-                      {formatEventRange(event)}
+                      {formatDeadline(event)} {event.type === 'prep' ? '권장' : '마감'}
                     </span>
-                    {event.adjustedNote2027 && (
-                      <span className={styles.rolloverBadge}>
-                        {event.adjustedNote2027}
-                      </span>
-                    )}
                   </div>
 
                   <h3 className={styles.eventTitle}>{event.title}</h3>
-                  <p className={styles.eventDesc}>{event.description}</p>
+                  <p className={styles.eventDesc}>{event.summary}</p>
 
-                  <div className={styles.savingTipBox}>
-                    <Icon id="sparkles" size={15} className={styles.savingTipIcon} />
-                    <span>
-                      <strong>절세 포인트:</strong> {event.savingTip}
-                    </span>
-                  </div>
+                  <Disclosure label="대상·준비물 자세히 보기" context={event.title}>
+                    <p className={styles.eventDesc}>{event.description}</p>
+                    {event.adjustedNote2027 && (
+                      <p className={styles.rolloverNote}>{event.adjustedNote2027}</p>
+                    )}
 
-                  <div className={styles.eventDetails}>
-                    <div className={styles.detailRow}>
-                      <span className={styles.detailLabel}>대상</span>
-                      <span className={styles.detailValue}>
-                        {event.targetAudience.join(' · ')}
+                    <div className={styles.savingTipBox}>
+                      <Icon id="sparkles" size={15} className={styles.savingTipIcon} />
+                      <span>
+                        <strong>챙길 점:</strong> {event.savingTip}
                       </span>
                     </div>
-                    {event.preparations.length > 0 && (
+
+                    <div className={styles.eventDetails}>
                       <div className={styles.detailRow}>
-                        <span className={styles.detailLabel}>준비물</span>
-                        <ul className={styles.prepList}>
-                          {event.preparations.map((prep, i) => (
-                            <li key={i} className={styles.prepItem}>
-                              {prep}
-                            </li>
-                          ))}
-                        </ul>
+                        <span className={styles.detailLabel}>대상</span>
+                        <span className={styles.detailValue}>
+                          {event.targetAudience.join(' · ')}
+                        </span>
                       </div>
-                    )}
-                  </div>
+                      {event.preparations.length > 0 && (
+                        <div className={styles.detailRow}>
+                          <span className={styles.detailLabel}>준비물</span>
+                          <ul className={styles.prepList}>
+                            {event.preparations.map((prep, i) => (
+                              <li key={i} className={styles.prepItem}>
+                                {prep}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </Disclosure>
                 </li>
               );
             })}

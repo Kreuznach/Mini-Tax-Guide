@@ -298,6 +298,10 @@
   font-size: var(--text-sm);
 }
 
+.moreBtn {
+  align-self: center;
+}
+
 /* VAT Deduction Matrix */
 .vatMatrix {
   min-width: 0;

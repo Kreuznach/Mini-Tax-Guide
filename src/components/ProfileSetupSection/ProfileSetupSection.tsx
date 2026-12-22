@@ -6,6 +6,7 @@ import type {
   Industry,
   IndustryId,
 } from '../../types';
+import Disclosure from '../Disclosure/Disclosure';
 import Icon from '../Icon/Icon';
 import styles from './ProfileSetupSection.module.css';
 
@@ -176,55 +177,57 @@ export default function ProfileSetupSection({
             </div>
           </div>
 
-          <div className={styles.pointsGrid}>
-            <div className={styles.pointCol}>
-              <h4 className={styles.pointColTitle}>
-                <Icon id="alert-circle" size={16} className={styles.pointIcon} />
-                {activeType.shortName} 핵심 기준 · 체크포인트
-              </h4>
-              <ul className={styles.pointList}>
-                {activeType.keyThresholds.map((item, idx) => (
-                  <li key={idx} className={styles.pointItem}>
-                    <Icon id="check-circle" size={15} className={styles.checkIcon} />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className={styles.pointCol}>
-              <h4 className={styles.pointColTitle}>
-                <Icon id="sparkles" size={16} className={styles.pointIcon} />
-                {activeIndustry
-                  ? `${activeIndustry.name} 실전 절세 팁`
-                  : `${activeType.shortName} 절세 우선순위`}
-              </h4>
-              {activeIndustry ? (
-                <div className={styles.industryTips}>
-                  <p className={styles.tipLine}>
-                    <span className={styles.tipBadgeVat}>부가세</span>
-                    <span>{activeIndustry.vatTip}</span>
-                  </p>
-                  <p className={styles.tipLine}>
-                    <span className={styles.tipBadgeIncome}>종소세·법인</span>
-                    <span>{activeIndustry.incomeTaxTip}</span>
-                  </p>
-                  <p className={styles.thresholdCaption}>
-                    ※ 기장·성실신고 기준: {activeIndustry.thresholdNote}
-                  </p>
-                </div>
-              ) : (
+          <Disclosure label="핵심 기준과 절세 팁 자세히 보기">
+            <div className={styles.pointsGrid}>
+              <div className={styles.pointCol}>
+                <h4 className={styles.pointColTitle}>
+                  <Icon id="alert-circle" size={16} className={styles.pointIcon} />
+                  {activeType.shortName} 핵심 기준 · 체크포인트
+                </h4>
                 <ul className={styles.pointList}>
-                  {activeType.coreFocus.map((item, idx) => (
+                  {activeType.keyThresholds.map((item, idx) => (
                     <li key={idx} className={styles.pointItem}>
                       <Icon id="check-circle" size={15} className={styles.checkIcon} />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
-              )}
+              </div>
+
+              <div className={styles.pointCol}>
+                <h4 className={styles.pointColTitle}>
+                  <Icon id="sparkles" size={16} className={styles.pointIcon} />
+                  {activeIndustry
+                    ? `${activeIndustry.name} 실전 절세 팁`
+                    : `${activeType.shortName} 절세 우선순위`}
+                </h4>
+                {activeIndustry ? (
+                  <div className={styles.industryTips}>
+                    <p className={styles.tipLine}>
+                      <span className={styles.tipBadgeVat}>부가세</span>
+                      <span>{activeIndustry.vatTip}</span>
+                    </p>
+                    <p className={styles.tipLine}>
+                      <span className={styles.tipBadgeIncome}>종소세·법인</span>
+                      <span>{activeIndustry.incomeTaxTip}</span>
+                    </p>
+                    <p className={styles.thresholdCaption}>
+                      ※ 기장·성실신고 기준: {activeIndustry.thresholdNote}
+                    </p>
+                  </div>
+                ) : (
+                  <ul className={styles.pointList}>
+                    {activeType.coreFocus.map((item, idx) => (
+                      <li key={idx} className={styles.pointItem}>
+                        <Icon id="check-circle" size={15} className={styles.checkIcon} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
-          </div>
+          </Disclosure>
         </div>
       </div>
     </section>

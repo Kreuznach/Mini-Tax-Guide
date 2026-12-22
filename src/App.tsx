@@ -39,10 +39,10 @@ export default function App() {
     {}
   );
 
-  // Default to upcoming major month: if December, default to January (2027 VAT) or current month
+  // 2027년 일정이므로 2027년 전에는 1월, 이후에는 이번 달을 먼저 보여 줌
   const [selectedMonth, setSelectedMonth] = useState<number>(() => {
-    const m = new Date().getMonth() + 1;
-    return m === 12 ? 1 : m;
+    const now = new Date();
+    return now.getFullYear() < 2027 ? 1 : now.getMonth() + 1;
   });
 
   const { theme, toggleTheme } = useTheme();
@@ -63,7 +63,7 @@ export default function App() {
 
   const activeProfileLabel = useMemo(() => {
     const typeName =
-      businessTypes.find(t => t.id === safeBusinessType)?.shortName ?? '개인 일반';
+      businessTypes.find(t => t.id === safeBusinessType)?.shortName ?? '일반과세자';
     const indName = safeIndustry
       ? industries.find(i => i.id === safeIndustry)?.shortName
       : null;

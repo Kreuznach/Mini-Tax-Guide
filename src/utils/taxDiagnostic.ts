@@ -102,24 +102,41 @@ export function computeTaxDiagnostic({
     vatStatusTitle = '부가가치세 면세 (인적용역)';
     vatStatusTone = 'green';
     vatStatusDetail =
-      '부가세 신고 의무는 없으며, 2027.1.1 지급분부터 원천징수율이 3.3% → 2.2%로 인하됩니다. 해외 외화수입이 크면 영세율 과세전환을 검토하세요.';
+      '부가세 신고 의무는 없으며, 2027.1.1 지급분부터 일반 인적용역 원천징수율이 3.3% → 2.2%로 내려갑니다(의료보건 용역·보험모집인·방문판매원·음료품 배달원은 3.3% 유지). 해외 외화수입이 크면 영세율 과세전환을 검토하세요.';
+  } else if (businessType === 'sole-general') {
+    // 과세유형은 사용자가 고른 값이 사실이며, 매출만 보고 간이과세자로 바꿔 부르지 않는다.
+    const eInvoiceNote =
+      supplyValueMan >= 8000
+        ? `공급가액이 약 ${formatManWon(supplyValueMan)}으로 8,000만 원 이상이라 다음 해 7월 1일부터 전자세금계산서 의무발급 대상입니다.`
+        : '공급가액이 8,000만 원 미만이라 새로 전자세금계산서 의무가 생기지는 않습니다. 이미 의무 대상이 됐다면 계속 발급해야 합니다.';
+    if (industry.simplifiedVatLimitMan === 0) {
+      vatStatusTitle = '일반과세자 (간이과세 배제 업종)';
+      vatStatusDetail = `${industry.name}은 매출이 적어도 간이과세를 적용받을 수 없습니다. ${eInvoiceNote}`;
+    } else if (annualRevenueMan < industry.simplifiedVatLimitMan) {
+      vatStatusTitle = '일반과세자';
+      vatStatusDetail = `매출이 ${formatManWon(industry.simplifiedVatLimitMan)}보다 적어도 지금 일반과세자라면 일반과세자로 신고합니다. 요건에 맞으면 다음 해 7월 1일부터 간이과세로 바뀔 수 있으니 홈택스에서 과세유형을 확인하세요. ${eInvoiceNote}`;
+    } else {
+      vatStatusTitle =
+        supplyValueMan >= 8000 ? '일반과세자 · 전자세금계산서 의무 대상' : '일반과세자';
+      vatStatusDetail = `부가세를 1월과 7월에 확정신고합니다. ${eInvoiceNote}`;
+    }
   } else if (industry.simplifiedVatLimitMan === 0) {
-    vatStatusTitle = '일반과세 필수 (간이과세 배제 업종)';
+    vatStatusTitle = '과세유형 확인 필요 (간이과세 배제 업종)';
     vatStatusTone = 'amber';
-    vatStatusDetail = `${industry.name}은 매출과 무관하게 간이과세가 배제됩니다. 공급가액 ${formatManWon(supplyValueMan)} 기준 ${supplyValueMan >= 8000 ? '전자세금계산서 의무발급 대상' : '전자세금계산서 의무 기준(8,000만) 미만'}입니다.`;
+    vatStatusDetail = `${industry.name}은 매출과 상관없이 간이과세를 적용받을 수 없습니다. 홈택스에서 사업자등록의 과세유형을 확인하세요.`;
   } else if (annualRevenueMan < 4800) {
-    vatStatusTitle = '간이과세 · 부가세 납부면제 구간';
+    vatStatusTitle = '간이과세자 · 부가세 납부면제 구간';
     vatStatusTone = 'green';
     vatStatusDetail =
-      '연 공급대가 4,800만 원 미만으로 1월 확정신고만 하면 부가세 납부가 면제됩니다. (세금계산서 발급 불가·영수증 발급 대상)';
+      '연 공급대가 4,800만 원 미만으로 부가세 납부가 면제됩니다. 단, 1월 확정신고는 해야 합니다. 직전 연도 매출도 4,800만 원 미만이면 세금계산서 대신 영수증을 발급합니다.';
   } else if (annualRevenueMan < industry.simplifiedVatLimitMan) {
-    vatStatusTitle = '간이과세 (세금계산서 발급 의무)';
+    vatStatusTitle = '간이과세자 (세금계산서 발급 의무)';
     vatStatusTone = 'blue';
-    vatStatusDetail = `연 공급대가 4,800만~${formatManWon(industry.simplifiedVatLimitMan)} 미만 구간입니다. ${supplyValueMan >= 8000 ? '공급가액 8,000만 원 이상이므로 내년 7월부터 전자세금계산서 의무발급 대상입니다.' : '매입액 0.5% 세액공제를 반드시 챙기세요.'}`;
+    vatStatusDetail = `연 공급대가 4,800만~${formatManWon(industry.simplifiedVatLimitMan)} 미만 구간입니다. ${supplyValueMan >= 8000 ? '공급가액 8,000만 원 이상이므로 다음 해 7월 1일부터 전자세금계산서 의무발급 대상입니다.' : '매입액 0.5% 세액공제를 반드시 챙기세요.'}`;
   } else {
-    vatStatusTitle = '일반과세자 전환·적용 + 전자세금계산서 의무';
+    vatStatusTitle = '간이과세자 → 다음 해 일반과세자 전환 대상';
     vatStatusTone = 'amber';
-    vatStatusDetail = `공급대가 ${formatManWon(industry.simplifiedVatLimitMan)} 이상으로 다음 해 7월 1일부터 일반과세자 및 전자세금계산서 의무발급 대상이 됩니다. 일반전환 시 재고매입세액 공제를 꼭 신청하세요.`;
+    vatStatusDetail = `공급대가 ${formatManWon(industry.simplifiedVatLimitMan)} 이상이므로 다음 해 7월 1일부터 일반과세자로 바뀝니다. 그 전까지는 간이과세자입니다. ${supplyValueMan >= 8000 ? '같은 날부터 전자세금계산서도 의무입니다. ' : ''}바뀔 때 재고매입세액 공제를 신고하세요.`;
   }
 
   // 2. Bookkeeping & Sincere Filing status
@@ -145,22 +162,30 @@ export function computeTaxDiagnostic({
         : '전문직은 매출 규모와 무관하게 개업 첫해부터 복식부기·사업용계좌 신고 의무가 적용됩니다.';
   } else {
     const effectiveSimpleLimit =
-      isFreelancer && industry.id === 'it-freelancer'
-        ? 7500
-        : industry.simpleBookkeepingLimitMan;
+      isFreelancer ? 7500 : industry.simpleBookkeepingLimitMan;
     const effectiveSincereLimit =
-      isFreelancer && industry.id === 'it-freelancer'
-        ? 50000
-        : industry.sincereFilingLimitMan;
+      isFreelancer ? 50000 : industry.sincereFilingLimitMan;
+    // '제조·도소매·기타'는 세부 업종별 기준이 3억/1.5억/7,500만 원으로 달라 한 가지로 단정할 수 없다.
+    const isMixedIndustry = !isFreelancer && industry.id === 'other';
 
     if (annualRevenueMan >= effectiveSincereLimit) {
       bookTitle = '성실신고확인 대상 (6월 30일 신고)';
       bookTone = 'amber';
       bookDetail = `업종 기준(${formatManWon(effectiveSincereLimit)}) 이상으로 성실신고확인서 첨부가 필수이며, 확인비용 60%(최대 120만 원) + 의료·교육비 세액공제를 받을 수 있습니다.`;
+    } else if (isMixedIndustry && annualRevenueMan >= 50000) {
+      bookTitle = '복식부기 의무자 · 성실신고 여부 확인 필요';
+      bookTone = 'amber';
+      bookDetail =
+        '성실신고확인 기준은 도소매 15억, 제조·건설·운수 7.5억, 서비스 5억 원입니다. 내 세부 업종의 기준을 확인하세요.';
     } else if (annualRevenueMan >= effectiveSimpleLimit) {
       bookTitle = '복식부기 의무자';
       bookTone = 'blue';
       bookDetail = `직전 연도 업종 기준(${formatManWon(effectiveSimpleLimit)}) 이상으로 재무제표 작성과 사업용계좌 신고가 필수입니다. 미기장 시 20% 무기장가산세가 부과됩니다.`;
+    } else if (isMixedIndustry && annualRevenueMan >= 7500) {
+      bookTitle = '세부 업종에 따라 복식부기 의무 확인 필요';
+      bookTone = 'amber';
+      bookDetail =
+        '간편장부 기준은 도소매 3억, 제조·건설·운수 1.5억, 서비스 7,500만 원 미만입니다. 기준 이상이면 복식부기 의무자입니다.';
     } else {
       bookTitle = '간편장부 대상 (복식부기 20% 공제 가능)';
       bookTone = 'green';
@@ -180,7 +205,8 @@ export function computeTaxDiagnostic({
   const yuSavingMan = Math.round((yuRecognized * personalBracket.effectiveRate) / 100);
 
   const pensionRecognized = Math.min(Math.max(0, pensionIrpMan), 900);
-  const pensionRate = annualProfitMan <= 4500 ? 16.5 : 13.2;
+  // 법인 대표는 총급여 5,500만 원, 개인사업자는 종합소득금액 4,500만 원이 기준
+  const pensionRate = annualProfitMan <= (isCorp ? 5500 : 4500) ? 16.5 : 13.2;
   const pensionSavingMan = Math.round((pensionRecognized * pensionRate) / 100);
 
   const doubleEntryBonusMan = canUseDoubleEntryCredit

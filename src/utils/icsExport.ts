@@ -22,8 +22,20 @@ function escapeIcsText(text: string): string {
     .replace(/;/g, '\\;');
 }
 
+function buildAlarm(trigger: string, message: string): string[] {
+  return [
+    'BEGIN:VALARM',
+    `TRIGGER:${trigger}`,
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${escapeIcsText(message)}`,
+    'END:VALARM',
+  ];
+}
+
 /**
- * 선택된 세금 일정 배열을 RFC 5545 .ics 파일 문자열로 생성
+ * 선택된 세금 일정 배열을 RFC 5545 .ics 파일 문자열로 생성.
+ * 알림(TRIGGER)은 DTSTART를 기준으로 울리므로 DTSTART에는 반드시 신고 시작일이 아닌 마감일을 넣습니다.
+ * 법정 마감이 아닌 준비 일정(prep)은 내보내지 않습니다.
  */
 export function buildTaxCalendarIcs(
   events: TaxEvent[],
@@ -44,8 +56,9 @@ export function buildTaxCalendarIcs(
     'X-WR-TIMEZONE:Asia/Seoul',
   ];
 
-  for (const ev of events) {
+  for (const ev of events.filter(e => e.type !== 'prep')) {
     const descParts = [
+      ev.summary,
       ev.description,
       ev.adjustedNote2027 ? `2027년 기한 안내: ${ev.adjustedNote2027}` : '',
       `대상: ${ev.targetAudience.join(', ')}`,
@@ -56,15 +69,16 @@ export function buildTaxCalendarIcs(
     lines.push('BEGIN:VEVENT');
     lines.push(`UID:${ev.id}-2027@mini-tax-guide`);
     lines.push(`DTSTAMP:${stamp}`);
-    lines.push(`DTSTART;VALUE=DATE:${toIcsDate(ev.startDate2027)}`);
+    // 예전 파일을 이미 가져온 캘린더에서 같은 UID 일정이 새 내용으로 바뀌도록 버전을 올림
+    lines.push('SEQUENCE:1');
+    lines.push('TRANSP:TRANSPARENT');
+    lines.push(`DTSTART;VALUE=DATE:${toIcsDate(ev.deadline2027)}`);
     lines.push(`DTEND;VALUE=DATE:${nextDayIcsDate(ev.deadline2027)}`);
-    lines.push(`SUMMARY:${escapeIcsText(`[세무] ${ev.title}`)}`);
+    lines.push(`SUMMARY:${escapeIcsText(`[세무 마감] ${ev.title}`)}`);
     lines.push(`DESCRIPTION:${escapeIcsText(descParts.join('\n'))}`);
-    lines.push('BEGIN:VALARM');
-    lines.push('TRIGGER:-P3D');
-    lines.push('ACTION:DISPLAY');
-    lines.push(`DESCRIPTION:${escapeIcsText(`${ev.title} 마감 3일 전입니다.`)}`);
-    lines.push('END:VALARM');
+    // 마감일 0시 기준 -2일 15시간 = 3일 전 오전 9시, +9시간 = 당일 오전 9시
+    lines.push(...buildAlarm('-P2DT15H', `${ev.title} 마감 3일 전입니다.`));
+    lines.push(...buildAlarm('PT9H', `${ev.title} 오늘이 마감일입니다.`));
     lines.push('END:VEVENT');
   }
 

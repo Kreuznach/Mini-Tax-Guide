@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import industriesData from '../../data/industries.json';
 import type { BusinessTypeId, Industry, IndustryId } from '../../types';
 import { computeTaxDiagnostic, formatManWon } from '../../utils/taxDiagnostic';
+import Disclosure from '../Disclosure/Disclosure';
 import Icon from '../Icon/Icon';
 import styles from './TaxDiagnosticSection.module.css';
 
@@ -62,7 +63,15 @@ export default function TaxDiagnosticSection({
             매출·순이익으로 의무 유형과 예상 절세액 확인
           </h2>
           <p className="section-subtitle">
-            현재 선택한 <strong>{industry.name}</strong> 기준으로 간이·일반과세, 전자세금계산서, 기장 의무, 2027 노란우산·연금 절세 효과를 즉시 시뮬레이션합니다.
+            {selectedIndustry ? (
+              <>
+                <strong>{industry.name}</strong> 기준입니다. 막대를 움직이면 결과가 바로 바뀝니다.
+              </>
+            ) : (
+              <>
+                업종을 고르지 않아 <strong>{industry.name}</strong> 기준 예시로 보여 드립니다. 위에서 내 업종을 고르면 더 정확해집니다.
+              </>
+            )}
           </p>
         </div>
 
@@ -233,7 +242,9 @@ export default function TaxDiagnosticSection({
                   <Icon id="shield" size={16} />
                 </div>
                 <h3 className={styles.diagTitle}>{diagnostic.vatStatusTitle}</h3>
-                <p className={styles.diagDesc}>{diagnostic.vatStatusDetail}</p>
+                <Disclosure label="왜 이런 결과인가요?" context="부가세">
+                  <p className={styles.diagDesc}>{diagnostic.vatStatusDetail}</p>
+                </Disclosure>
               </div>
 
               <div className={`${styles.diagCard} ${styles[`tone_${diagnostic.bookTone}`]}`}>
@@ -242,7 +253,9 @@ export default function TaxDiagnosticSection({
                   <Icon id="file-check" size={16} />
                 </div>
                 <h3 className={styles.diagTitle}>{diagnostic.bookTitle}</h3>
-                <p className={styles.diagDesc}>{diagnostic.bookDetail}</p>
+                <Disclosure label="왜 이런 결과인가요?" context="장부">
+                  <p className={styles.diagDesc}>{diagnostic.bookDetail}</p>
+                </Disclosure>
               </div>
             </div>
 

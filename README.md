@@ -1,121 +1,134 @@
-# Mini Tax Guide 2027 — 사업자 유형·직종별 절세 솔루션 & 세무 가이드
+# Mini Tax Guide 2027 — 사장님을 위한 쉬운 세금 달력
 
-> **개인 일반과세자·간이과세자·법인사업자·프리랜서 및 직종별 2027년 종합소득세·법인세·상시 부가가치세 절세를 돕는 DB 없는 정적 웹서비스**
+> 가게 사장님, 회사 대표, 프리랜서가 **언제, 어떤 세금을 챙겨야 하는지** 쉽게 알려 주는 웹사이트입니다.
 
 [![React](https://img.shields.io/badge/React-18-61dafb?logo=react)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-5-646cff?logo=vite)](https://vitejs.dev)
 
----
-
-## 📋 서비스 개요
-
-- **2축 맞춤화 (사업자 유형 × 직종)**: `개인 일반과세자 / 간이과세자 / 법인사업자 / 프리랜서·인적용역` × 8개 업종 선택 시 전체 섹션 자동 연동
-- **2026~2027 확정 세법 반영**: 인적용역 원천징수 `3.3% → 2.2%`(2027.1.1 지급분), 노란우산공제 `최대 600만 원`(법인대표 총급여 8,000만 이하), 법인세율 전 구간 `+1%p`(2026 귀속·2027.3 신고), 간이과세 `1억 400만 원` / 전자세금계산서 `8,000만 원`, 신용카드 매출세액공제 한도 개편(`500만 원`), 2027 주말·공휴일 순연 마감일 반영
-- **모바일 퍼스트 UX**: 모바일 하단 5탭 빠른 네비게이션, 가로 스냅 스크롤 필(Pill) 필터, 모바일 최상단 준비도 점수 카드, 다크 모드, PDF/인쇄 최적화
-- **DB 없음 & 프라이버시**: 모든 데이터는 `/src/data/*.json` 정적 관리, 사용자 선택·체크 상태는 `localStorage`에만 저장
+이 문서는 코딩을 막 시작한 초등학교 고학년도 읽을 수 있게 썼습니다.
 
 ---
 
-## ✨ 주요 기능
+## 🤔 이 사이트는 왜 필요할까요?
 
-| 기능 | 설명 |
+학교 숙제에 내는 날이 있듯이 세금에도 **마감일**이 있습니다. 늦으면 벌금 같은 돈(가산세)을 더 낼 수 있습니다.
+그런데 사람마다 내야 할 세금과 날짜가 다릅니다. 이 사이트는 내 종류를 고르면 **나에게 필요한 것만** 보여 줍니다.
+
+## 📖 먼저 알아 둘 낱말
+
+| 낱말 | 쉬운 뜻 |
 |---|---|
-| **사업자 유형 × 직종 2축 설정** | 개인 일반·간이·법인·프리랜서 × 8개 업종 조합별 세무 브리핑(부가세·종소세/법인세 주기, 기준, 직종 절세 팁) |
-| **2027 절세 솔루션 허브** | 2027 개정·종소세·상시 부가세·법인 절세 전략 13종(실행 단계·주의사항) + **부가세 매입세액 공제/불공제 판별표** |
-| **30초 세무·절세 진단기** | 연 매출·순이익 기반 간이/일반/전자세금계산서·장부/성실신고 의무 판정 및 노란우산·연금저축/IRP·복식부기 공제 예상 절세액 시뮬레이션 |
-| **2027 맞춤 세무 캘린더 & `.ics`** | 주말·공휴일 순연 반영, 월별 필 스트립 / 연간 핵심 보기 토글, **3일 전 알림 포함 `.ics` 캘린더 일괄 다운로드** |
-| **맞춤 절세·증빙 체크리스트** | 22개 항목 사업자유형×직종 자동 필터, 가중치 점수(0~100), 카테고리 필터, **PDF / 인쇄 출력** 지원 |
-| **검증된 FAQ & 공식 기관 링크** | 2027 개정 세법 Q&A 9종 + 홈택스·위택스·국세청·노란우산공제·국세법령정보시스템 공식 링크 |
+| **부가가치세(부가세)** | 물건값에 들어 있는 세금입니다. 손님이 낸 것을 사장님이 모아 두었다가 나라에 냅니다. |
+| **일반과세자** | 부가세를 보통 방법으로 계산하는 개인 사장님입니다. 보통 1년에 두 번 신고합니다. |
+| **간이과세자** | 매출이 작은 가게 등이 부가세를 더 간단하게 계산하는 방식입니다. 보통 1년에 한 번 신고합니다. |
+| **법인사업자** | 사장님 개인과 따로 떨어진 "회사"입니다. |
+| **프리랜서** | 회사 직원이 아니라 일한 만큼 돈을 받는 사람입니다. |
+| **종합소득세** | 한 사람이 1년 동안 번 돈에 대한 세금입니다. |
+| **원천징수** | 돈을 줄 때 세금을 조금 먼저 떼어 두는 것입니다. |
+
+> 💡 매출이 적다고 모두 간이과세자는 아닙니다. 매출이 적은 일반과세자도 있습니다. 내 종류는 홈택스에서 확인할 수 있습니다.
+
+## ✨ 무엇을 할 수 있나요?
+
+1. **내 종류 고르기** — 사업자 종류 4가지와 업종 8가지 중에서 고릅니다.
+2. **2027년 세금 달력 보기** — 1월부터 12월까지 마감일을 봅니다. 직원이 없으면 `직원·외주비 일정 포함` 버튼을 꺼서 더 간단하게 볼 수 있습니다.
+3. **휴대폰 알림 받기** — 달력 파일(`.ics`)을 저장하면 **마감 3일 전과 마감 당일 오전 9시**에 알려 줍니다.
+4. **30초 진단하기** — 매출을 넣으면 어떤 장부를 써야 하는지 알려 줍니다.
+5. **체크리스트** — 준비한 것을 표시하면 점수가 올라갑니다. 인쇄도 됩니다.
+
+처음에는 중요한 내용만 보입니다. 더 알고 싶으면 `자세히 보기`나 `더 보기`를 누르세요.
+
+내가 고른 내용은 내 브라우저에만 저장됩니다. 우리 서버로 보내지 않습니다.
+
+## 📅 2027년에 꼭 기억할 점
+
+- 프리랜서에게 돈을 줄 때 먼저 떼는 세금이 **3.3%에서 2.2%**로 내려갑니다. 병원 일 등 의료보건 용역, 보험모집인, 방문판매원, 음료품 배달원은 3.3% 그대로입니다.
+- 작은 가게의 카드 매출 세금 혜택(1.3%, 1년에 최대 1,000만 원)은 2027년에도 **그대로**입니다.
+- 직원 월급 명세서를 2027년 1월에 준 월급부터 **매달** 냅니다.
+- 마감일이 쉬는 날이면 다음 평일로 넘어갑니다. 달력에는 이미 바뀐 날짜가 적혀 있습니다.
+
+확인한 자료: [국세청 2027년 세무일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027), 2026년 12월 22일 공포된 [부가가치세법 제22149호](https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=292755)와 [소득세법 제22151호](https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=292829)
 
 ---
 
-## 🗂️ 프로젝트 구조
+## 🚀 내 컴퓨터에서 켜 보기
 
-```
-Mini-Tax-Guide/
-├── index.html                  # Pretendard Variable, SEO/OG/JSON-LD (2027)
-├── public/
-│   ├── favicon.svg             # 경량 SVG 파비콘
-│   ├── fav.png                 # PNG/Apple Touch 아이콘
-│   ├── intro.png               # OG 공유 이미지
-│   ├── robots.txt
-│   ├── sitemap.xml
-│   └── _redirects              # Cloudflare Pages SPA fallback
-└── src/
-    ├── App.tsx                 # 2축 프로필 & 체크리스트 전역 상태 관리
-    ├── types/index.ts          # 전체 TypeScript 스키마
-    ├── utils/
-    │   ├── taxDate.ts          # 2027 정확한 D-Day·프로필 필터 유틸
-    │   └── icsExport.ts        # RFC 5545 .ics 캘린더 생성·다운로드
-    ├── hooks/                  # useLocalStorage, useTheme
-    ├── styles/global.css       # 모바일 퍼스트 디자인 토큰 · 다크모드 · Print CSS
-    ├── data/                   # 2026~2027 검증 세법 JSON 7종
-    │   ├── businessTypes.json
-    │   ├── industries.json
-    │   ├── taxSolutions.json
-    │   ├── taxCalendar.json
-    │   ├── checklist.json
-    │   ├── faq.json
-    │   └── officialLinks.json
-    └── components/
-        ├── Header/
-        ├── MobileBottomNav/    # 모바일 하단 5탭 고정 네비게이션
-        ├── HeroSection/        # 사업자유형 빠른 전환 + 맞춤 D-Day 카드
-        ├── ProfileSetupSection/
-        ├── TaxSolutionsSection/
-        ├── TaxDiagnosticSection/
-        ├── TaxCalendarSection/
-        ├── ChecklistSection/
-        ├── FaqSection/
-        ├── OfficialLinksSection/
-        ├── Footer/
-        └── Icon/
-```
-
----
-
-## 🚀 개발 및 배포
+먼저 [Node.js](https://nodejs.org)를 설치합니다. 그다음 이 폴더에서 터미널을 열고 한 줄씩 입력합니다.
 
 ```bash
-npm install
-npm run dev      # 로컬 개발 서버
-npm test         # 2027 세법·진단·캘린더·ICS 자동화 테스트 (Vitest)
-npm run lint     # ESLint 정적 검사
-npm run build    # TypeScript 검사 + 프로덕션 빌드
-npm run preview  # 빌드 결과 미리보기
+npm install      # 필요한 부품 내려받기 (처음 한 번)
+npm run dev      # 사이트 켜기
 ```
 
-### Windows PowerShell에서 `npm.ps1` 실행 정책 오류가 발생할 때
+화면에 나온 주소(보통 `http://localhost:5173`)를 브라우저에서 열면 됩니다. 끌 때는 터미널에서 `Ctrl + C`를 누릅니다.
 
-Windows PowerShell 기본 정책(`Restricted`)에서는 `npm.ps1` 로드만 차단됩니다. 아래 방법 중 하나로 즉시 실행할 수 있습니다.
+윈도우에서 `npm.ps1` 오류가 나오면 `npm` 대신 `npm.cmd`를 쓰세요.
 
-1. **`npm.cmd` 직접 사용 (권장 · 정책 변경 불필요)**
-   ```powershell
-   npm.cmd install
-   npm.cmd test
-   npm.cmd run lint
-   npm.cmd run build
-   npm.cmd run dev
-   ```
-2. **프로젝트 내장 런처 `run.cmd` 사용**
-   ```powershell
-   .\run.cmd install
-   .\run.cmd test
-   .\run.cmd build
-   .\run.cmd dev
-   ```
-3. *(선택)* 현재 사용자 계정에 한해 PowerShell 로컬 스크립트 실행 허용
-   ```powershell
-   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-   ```
+```powershell
+npm.cmd install
+npm.cmd run dev
+```
 
-- **Vercel**: `vercel.json` SPA 리라이트 포함 (`npm run build` / `dist`)
-- **Cloudflare Pages / Workers**: `public/_redirects`, `wrangler.toml` 포함 (`npm run deploy:pages`, `npm run deploy:workers`)
+`.\run.cmd dev`처럼 프로젝트에 들어 있는 실행 파일을 써도 됩니다.
+
+## 🗂️ 파일은 어디에 있나요?
+
+집에 방이 나뉘어 있듯이 코드도 하는 일에 따라 폴더가 나뉘어 있습니다.
+
+```
+src/
+├── App.tsx        # 모든 화면을 한곳에 모으는 파일
+├── data/          # 세금 날짜와 설명 (글을 고칠 때 여기로!)
+│   ├── taxCalendar.json     # 2027년 세금 달력
+│   ├── businessTypes.json   # 사업자 종류
+│   ├── industries.json      # 업종별 기준
+│   ├── taxSolutions.json    # 세금 아끼는 방법
+│   ├── checklist.json       # 체크리스트
+│   ├── faq.json             # 자주 묻는 질문
+│   └── officialLinks.json   # 공식 사이트 주소
+├── components/    # 화면 조각 (버튼, 카드, 달력 등)
+│   └── Disclosure/          # 누르면 펼쳐지는 "자세히 보기" 버튼
+├── utils/         # 계산하는 코드
+│   ├── taxDate.ts           # 마감일까지 며칠 남았는지 계산
+│   ├── taxDiagnostic.ts     # 30초 진단 계산
+│   ├── icsExport.ts         # 휴대폰 달력 파일 만들기
+│   └── __tests__/           # 계산이 맞는지 자동으로 확인하는 시험
+├── hooks/         # 선택한 내용 저장, 밝은·어두운 화면 바꾸기
+├── styles/        # 색과 글자 크기
+└── types/         # 데이터에 어떤 칸이 필요한지 정한 약속
+```
+
+## ✏️ 세금 날짜를 고치려면?
+
+`src/data/taxCalendar.json`을 열고 고칩니다. 중요한 칸은 다음과 같습니다.
+
+| 칸 이름 | 뜻 |
+|---|---|
+| `deadline2027` | **실제 마감일**입니다. 달력의 월, 남은 날짜, 알림이 모두 이 날짜로 정해집니다. |
+| `startDate2027` | 신고를 시작할 수 있는 날입니다. 알림에는 쓰지 않습니다. |
+| `summary` | 카드에 바로 보이는 짧은 설명입니다. |
+| `description` | `자세히 보기`를 눌렀을 때 보이는 설명입니다. |
+| `businessTypes` | 누구에게 보여 줄지 정합니다. |
+| `payrollOnly` | `true`이면 직원이나 외주비가 있는 사람만 필요한 일정입니다. |
+| `type` | 세금 종류입니다. `prep`은 법으로 정한 마감이 아니라 "미리 하면 좋은 일"이라 알림 파일에 넣지 않습니다. |
+
+고친 뒤에는 꼭 시험을 돌려 보세요.
+
+```bash
+npm test         # 날짜와 계산이 맞는지 확인
+npm run lint     # 코드에 실수가 없는지 확인
+npm run build    # 인터넷에 올릴 파일 만들기
+```
+
+## 🌍 인터넷에 올리기
+
+- **Vercel**: 저장소를 연결하면 `npm run build`로 만든 `dist` 폴더를 올립니다.
+- **Cloudflare**: `npm run deploy:pages` 또는 `npm run deploy:workers`를 실행합니다.
 
 ---
 
-## ⚠️ 법적 고지
+## ⚠️ 꼭 읽어 주세요
 
-Mini Tax Guide는 **일반 정보 제공**을 목적으로 하며, 세무 신고를 대신하거나 공인세무사의 자문을 대체하지 않습니다.
-실제 신고 전에는 국세청 홈택스·위택스 또는 세무 전문가의 최종 확인을 거치시기 바랍니다.
+이 사이트는 공부와 준비를 돕는 안내서입니다. 세금을 대신 신고해 주지 않습니다.
+법은 바뀔 수 있고 사람마다 상황이 다릅니다. 실제로 신고하기 전에는 홈택스, 위택스 또는 세무사에게 꼭 확인하세요.

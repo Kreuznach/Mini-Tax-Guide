@@ -7,6 +7,7 @@ import type {
   TaxSolution,
   VatDeductionRule,
 } from '../../types';
+import Disclosure from '../Disclosure/Disclosure';
 import Icon from '../Icon/Icon';
 import styles from './TaxSolutionsSection.module.css';
 
@@ -18,6 +19,9 @@ interface TaxSolutionsSectionProps {
 
 const allSolutions = (solutionsData as { solutions: TaxSolution[] }).solutions;
 const vatRules = (solutionsData as { vatRules: VatDeductionRule[] }).vatRules;
+
+/** 처음에는 이만큼만 보여 주고 나머지는 '더 보기'로 펼침 */
+const INITIAL_COUNT = 4;
 
 type CategoryFilter = 'all' | SolutionCategory;
 type VatFilter = 'all' | 'yes' | 'conditional' | 'no';
@@ -45,6 +49,7 @@ export default function TaxSolutionsSection({
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [onlyMyProfile, setOnlyMyProfile] = useState(true);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [showAll, setShowAll] = useState(false);
   const [vatFilter, setVatFilter] = useState<VatFilter>('all');
 
   const filteredSolutions = useMemo(() => {
@@ -63,6 +68,11 @@ export default function TaxSolutionsSection({
       return true;
     });
   }, [category, onlyMyProfile, selectedBusinessType, selectedIndustry]);
+
+  const shownSolutions = showAll
+    ? filteredSolutions
+    : filteredSolutions.slice(0, INITIAL_COUNT);
+  const hiddenCount = filteredSolutions.length - INITIAL_COUNT;
 
   const filteredVatRules = useMemo(() => {
     if (vatFilter === 'all') return vatRules;
@@ -89,8 +99,8 @@ export default function TaxSolutionsSection({
             </h2>
             <p className="section-subtitle">
               {onlyMyProfile
-                ? `${activeProfileLabel} 기준으로 바로 실행할 수 있는 핵심 절세 전략 ${filteredSolutions.length}가지를 추렸습니다.`
-                : `전체 사업자 대상 절세 전략 ${filteredSolutions.length}가지를 모두 표시 중입니다.`}
+                ? `${activeProfileLabel}에게 맞는 방법 ${filteredSolutions.length}가지입니다. 궁금한 것만 펼쳐 보세요.`
+                : `모든 사업자용 방법 ${filteredSolutions.length}가지입니다. 궁금한 것만 펼쳐 보세요.`}
             </p>
           </div>
 
@@ -145,7 +155,7 @@ export default function TaxSolutionsSection({
           </div>
         ) : (
           <div className={styles.grid}>
-            {filteredSolutions.map(sol => {
+            {shownSolutions.map(sol => {
               const isOpen = !!expandedIds[sol.id];
               return (
                 <article key={sol.id} className={styles.card}>
@@ -208,51 +218,62 @@ export default function TaxSolutionsSection({
           </div>
         )}
 
+        {hiddenCount > 0 && (
+          <button
+            type="button"
+            className={`btn btn-outline btn-md no-print ${styles.moreBtn}`}
+            aria-expanded={showAll}
+            onClick={() => setShowAll(prev => !prev)}
+          >
+            {showAll ? '간단히 보기' : `나머지 ${hiddenCount}가지 더 보기`}
+          </button>
+        )}
+
         {/* Always-on VAT Deductible vs Non-Deductible Matrix */}
         <div className={styles.vatMatrix}>
-          <div className={styles.vatHeader}>
-            <div>
-              <h3 className={styles.vatTitle}>
-                상시 부가가치세 매입세액 공제 vs 불공제 판별표
-              </h3>
-              <p className={styles.vatSub}>
-                불공제 항목을 잘못 공제하면 부가세 추징 + 가산세가 발생합니다. 지출 전 바로 확인하세요.
-              </p>
+          <div>
+            <h3 className={styles.vatTitle}>이 지출, 부가세를 돌려받을 수 있을까요?</h3>
+            <p className={styles.vatSub}>
+              임차료·차량·식대처럼 자주 헷갈리는 지출 {vatRules.length}가지를 정리했습니다.
+            </p>
+          </div>
+          <Disclosure label="지출별 공제 여부 확인하기">
+            <div className={styles.vatHeader}>
+              <div className={`${styles.vatFilterGroup} scroll-strip`} role="group" aria-label="공제 여부 필터">
+                {[
+                  { id: 'all' as VatFilter, label: '전체' },
+                  { id: 'yes' as VatFilter, label: '공제 가능' },
+                  { id: 'conditional' as VatFilter, label: '조건부' },
+                  { id: 'no' as VatFilter, label: '불공제' },
+                ].map(btn => (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    className={`${styles.vatFilterBtn} ${vatFilter === btn.id ? styles.vatFilterBtnActive : ''}`}
+                    onClick={() => setVatFilter(btn.id)}
+                  >
+                    {btn.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className={`${styles.vatFilterGroup} scroll-strip`} role="group" aria-label="공제 여부 필터">
-              {[
-                { id: 'all' as VatFilter, label: '전체' },
-                { id: 'yes' as VatFilter, label: '공제 가능' },
-                { id: 'conditional' as VatFilter, label: '조건부' },
-                { id: 'no' as VatFilter, label: '불공제' },
-              ].map(btn => (
-                <button
-                  key={btn.id}
-                  type="button"
-                  className={`${styles.vatFilterBtn} ${vatFilter === btn.id ? styles.vatFilterBtnActive : ''}`}
-                  onClick={() => setVatFilter(btn.id)}
-                >
-                  {btn.label}
-                </button>
+
+            <div className={styles.vatGrid}>
+              {filteredVatRules.map(rule => (
+                <div key={rule.id} className={styles.vatCard}>
+                  <div className={styles.vatCardTop}>
+                    <strong className={styles.vatItemName}>{rule.item}</strong>
+                    <span
+                      className={`${styles.verdictBadge} ${styles[`verdict_${rule.deductible}`]}`}
+                    >
+                      {rule.verdict}
+                    </span>
+                  </div>
+                  <p className={styles.vatDetail}>{rule.detail}</p>
+                </div>
               ))}
             </div>
-          </div>
-
-          <div className={styles.vatGrid}>
-            {filteredVatRules.map(rule => (
-              <div key={rule.id} className={styles.vatCard}>
-                <div className={styles.vatCardTop}>
-                  <strong className={styles.vatItemName}>{rule.item}</strong>
-                  <span
-                    className={`${styles.verdictBadge} ${styles[`verdict_${rule.deductible}`]}`}
-                  >
-                    {rule.verdict}
-                  </span>
-                </div>
-                <p className={styles.vatDetail}>{rule.detail}</p>
-              </div>
-            ))}
-          </div>
+          </Disclosure>
         </div>
       </div>
     </section>

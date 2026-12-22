@@ -24,12 +24,13 @@ export function getEventNextDeadline(
 
   // 오늘보다 과거인 경우 연도를 1년씩 올려 가장 가까운 미래 마감일 탐색
   if (target.getTime() < today.getTime()) {
-    const endDay = event.endDay ?? event.startDay;
+    const month = target.getMonth();
+    const day = target.getDate();
     let candidateYear = today.getFullYear();
-    target = new Date(candidateYear, event.month - 1, endDay, 0, 0, 0, 0);
+    target = new Date(candidateYear, month, day, 0, 0, 0, 0);
     if (target.getTime() < today.getTime()) {
       candidateYear += 1;
-      target = new Date(candidateYear, event.month - 1, endDay, 0, 0, 0, 0);
+      target = new Date(candidateYear, month, day, 0, 0, 0, 0);
     }
   }
 
@@ -55,7 +56,7 @@ export function filterEventsForProfile(
 
 /**
  * 선택된 프로필 기준 가장 가까운 주요 세금 일정 반환.
- * 가능하면 urgent 일정을 우선하되, 동일 날짜나 더 가까운 일정이 있으면 가까운 순으로 정렬.
+ * 가까운 마감일 순이며 같은 날이면 urgent 일정이 먼저입니다. 법정 마감이 아닌 준비 일정(prep)은 제외합니다.
  */
 export function getNextTaxEventForProfile(
   events: TaxEvent[],
@@ -63,7 +64,9 @@ export function getNextTaxEventForProfile(
   industry: IndustryId | null,
   now = new Date()
 ): { event: TaxEvent; deadline: Date; dDay: number } | null {
-  const matched = filterEventsForProfile(events, businessType, industry);
+  const matched = filterEventsForProfile(events, businessType, industry).filter(
+    event => event.type !== 'prep'
+  );
   if (matched.length === 0) return null;
 
   const ranked = matched
@@ -89,9 +92,15 @@ export function formatDotDate(date: Date): string {
   return `${y}.${m}.${d}`;
 }
 
-/** 이벤트 기간 포맷 */
-export function formatEventRange(event: TaxEvent): string {
-  const { month, startDay, endDay } = event;
-  if (!endDay || endDay === startDay) return `${month}월 ${startDay}일`;
-  return `${month}월 ${startDay}일 ~ ${endDay}일`;
+/** 실제 마감일이 속한 달(1~12) */
+export function getDeadlineMonth(event: TaxEvent): number {
+  return parseLocalDate(event.deadline2027).getMonth() + 1;
+}
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** 마감일 포맷: 1월 25일(월) */
+export function formatDeadline(event: TaxEvent): string {
+  const date = parseLocalDate(event.deadline2027);
+  return `${date.getMonth() + 1}월 ${date.getDate()}일(${WEEKDAYS[date.getDay()]})`;
 }

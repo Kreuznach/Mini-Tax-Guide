@@ -22,12 +22,14 @@ interface HeroSectionProps {
 
 const businessTypes = (businessTypesData as { types: BusinessTypeProfile[] }).types;
 const allEvents = (calendarData as { events: TaxEvent[] }).events;
+const coreEvents = allEvents.filter(e => e.urgent);
+const payrollEvents = allEvents.filter(e => e.payrollOnly);
 
 const REFORM_HIGHLIGHTS = [
   { label: '인적용역 원천징수', value: '3.3% → 2.2% (2027)' },
   { label: '노란우산공제 한도', value: '연 최대 600만 원' },
   { label: '법인세율 개정', value: '전 구간 +1%p (2027.3 신고)' },
-  { label: '간이과세 · 전자계산서', value: '1억 400만 · 8,000만' },
+  { label: '카드 매출세액공제', value: '1,000만 원 한도 유지' },
 ];
 
 export default function HeroSection({
@@ -41,7 +43,12 @@ export default function HeroSection({
   );
 
   const nextInfo = useMemo(
-    () => getNextTaxEventForProfile(allEvents, selectedBusinessType, selectedIndustry),
+    () => getNextTaxEventForProfile(coreEvents, selectedBusinessType, selectedIndustry),
+    [selectedBusinessType, selectedIndustry]
+  );
+
+  const nextPayroll = useMemo(
+    () => getNextTaxEventForProfile(payrollEvents, selectedBusinessType, selectedIndustry),
     [selectedBusinessType, selectedIndustry]
   );
 
@@ -78,8 +85,7 @@ export default function HeroSection({
           </h1>
 
           <p className={styles.subtitle}>
-            개인 일반·간이과세·법인·프리랜서별 신고 일정부터 실전 절세 전략,
-            30초 세무 의무·절세액 진단과 체크리스트까지 한 페이지로 준비하세요.
+            내 사업자 유형만 고르세요. 언제, 무엇을 해야 하는지 쉽게 알려 드립니다.
           </p>
 
           {/* Quick Business Type Segmented Switcher */}
@@ -159,9 +165,10 @@ export default function HeroSection({
                 <span>{nextInfo.event.adjustedNote2027}</span>
               </p>
             )}
-            {nextInfo && (
+            {nextPayroll && (
               <p className={styles.previewTip}>
-                <strong>절세 팁:</strong> {nextInfo.event.savingTip}
+                <strong>직원·외주비가 있다면:</strong>{' '}
+                {formatDotDate(nextPayroll.deadline)}까지 {nextPayroll.event.title}
               </p>
             )}
           </div>
@@ -171,7 +178,7 @@ export default function HeroSection({
             className={styles.previewAction}
             onClick={() => scrollTo('#tax-schedule')}
           >
-            <span>2027 연간 일정·캘린더(.ics) 저장</span>
+            <span>2027 전체 일정 보기</span>
             <Icon id="arrow-right" size={15} />
           </button>
         </aside>

@@ -17,6 +17,7 @@ import type {
 } from '../../types';
 import {
   filterEventsForProfile,
+  getDeadlineMonth,
   getEventNextDeadline,
   getNextTaxEventForProfile,
   parseLocalDate,
@@ -60,10 +61,21 @@ describe('2027 Tax Date & D-Day Utilities', () => {
 
   it('returns freelancer-relevant next event (excludes employer withholding)', () => {
     const dec16 = new Date(2026, 11, 16, 9, 0, 0);
-    const nextFreelancer = getNextTaxEventForProfile(events, 'freelancer', 'it-freelancer', dec16);
+    const nextFreelancer = getNextTaxEventForProfile(
+      events.filter(e => e.urgent),
+      'freelancer',
+      'it-freelancer',
+      dec16
+    );
     expect(nextFreelancer).not.toBeNull();
     expect(nextFreelancer!.event.businessTypes).toContain('freelancer');
     expect(nextFreelancer!.event.id).toBe('exempt-status-feb-2027');
+  });
+
+  it('never returns a preparation suggestion as the next tax deadline', () => {
+    const next = getNextTaxEventForProfile(events, 'freelancer', null, new Date(2027, 8, 1));
+    expect(next!.event.type).not.toBe('prep');
+    expect(next!.event.deadline2027).toBe('2027-11-30');
   });
 
   it('filters corporation events to include March corporate tax and August interim', () => {
@@ -76,17 +88,27 @@ describe('2027 Tax Date & D-Day Utilities', () => {
 });
 
 describe('RFC 5545 .ics Calendar Export', () => {
-  it('generates valid VCALENDAR with exclusive DTEND and 3-day reminder', () => {
+  it('anchors the event and its reminders to the deadline, not the filing start date', () => {
     const sample = events.filter(e => e.id === 'income-tax-may-2027');
     const ics = buildTaxCalendarIcs(sample, '2027 테스트 캘린더');
 
     expect(ics).toContain('BEGIN:VCALENDAR');
     expect(ics).toContain('END:VCALENDAR');
-    expect(ics).toContain('DTSTART;VALUE=DATE:20270501');
+    expect(ics).toContain('DTSTART;VALUE=DATE:20270531');
+    expect(ics).not.toContain('20270501');
     // May 31 inclusive -> June 1 exclusive
     expect(ics).toContain('DTEND;VALUE=DATE:20270601');
-    expect(ics).toContain('TRIGGER:-P3D');
+    // 3 days before at 09:00, and 09:00 on the deadline day
+    expect(ics).toContain('TRIGGER:-P2DT15H');
+    expect(ics).toContain('TRIGGER:PT9H');
     expect(ics).toContain('X-WR-CALNAME:2027 테스트 캘린더');
+  });
+
+  it('leaves preparation suggestions out of the exported deadlines', () => {
+    const ics = buildTaxCalendarIcs(events);
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(
+      events.filter(e => e.type !== 'prep').length
+    );
   });
 });
 
@@ -154,6 +176,51 @@ describe('2026~2027 Tax Diagnostic & Savings Engine', () => {
     expect(proAt30M.vatStatusTitle).toContain('간이과세 배제');
   });
 
+  it('never relabels a general taxpayer as simplified just because revenue is low', () => {
+    for (const industry of industries) {
+      for (const annualRevenueMan of [3000, 6000, 9000, 20000]) {
+        const { vatStatusTitle } = computeTaxDiagnostic({
+          businessType: 'sole-general',
+          industry,
+          annualRevenueMan,
+          annualProfitMan: 2000,
+          yellowUmbrellaMan: 0,
+          pensionIrpMan: 0,
+        });
+        expect(vatStatusTitle).toMatch(/^일반과세자/);
+      }
+    }
+  });
+
+  it('does not claim an e-invoice duty for a rental owner below 8,000만', () => {
+    const { vatStatusDetail } = computeTaxDiagnostic({
+      businessType: 'sole-simplified',
+      industry: rental,
+      annualRevenueMan: 6000,
+      annualProfitMan: 3000,
+      yellowUmbrellaMan: 0,
+      pensionIrpMan: 0,
+    });
+    expect(vatStatusDetail).not.toContain('전자세금계산서');
+  });
+
+  it('asks mixed-industry owners to confirm instead of assuming the 3억 threshold', () => {
+    const other = industries.find(i => i.id === 'other')!;
+    const at = (annualRevenueMan: number) =>
+      computeTaxDiagnostic({
+        businessType: 'sole-general',
+        industry: other,
+        annualRevenueMan,
+        annualProfitMan: 3000,
+        yellowUmbrellaMan: 0,
+        pensionIrpMan: 0,
+      });
+    expect(at(7000).bookTitle).toContain('간편장부');
+    expect(at(20000).bookTitle).toContain('확인 필요');
+    expect(at(20000).doubleEntryBonusMan).toBe(0);
+    expect(at(80000).bookTitle).toContain('확인 필요');
+  });
+
   it('enforces stricter simplified VAT threshold for rental (4,800만) vs general (1억 400만)', () => {
     const rentalAt60M = computeTaxDiagnostic({
       businessType: 'sole-simplified',
@@ -176,7 +243,17 @@ describe('2026~2027 Tax Diagnostic & Savings Engine', () => {
     expect(onlineAt60M.vatStatusTitle).toContain('간이과세');
   });
 
-  it('applies 7,500만 simple bookkeeping cutoff for IT freelancers', () => {
+  it('applies the 7,500만 bookkeeping cutoff to freelancers in any industry', () => {
+    const sellerFreelancer = computeTaxDiagnostic({
+      businessType: 'freelancer',
+      industry: online,
+      annualRevenueMan: 8000,
+      annualProfitMan: 5000,
+      yellowUmbrellaMan: 0,
+      pensionIrpMan: 0,
+    });
+    expect(sellerFreelancer.bookTitle).toBe('복식부기 의무자');
+
     const freelancerAt80M = computeTaxDiagnostic({
       businessType: 'freelancer',
       industry: itIndustry,
@@ -216,6 +293,37 @@ describe('Static Tax Data Integrity (All 7 JSON Datasets)', () => {
     // Verify corrected May local income tax & no bogus June local income tax
     expect(events.some(e => e.id === 'local-income-tax-jun')).toBe(false);
     expect(events.find(e => e.id === 'income-tax-may-2027')?.title).toContain('개인지방소득세');
+  });
+
+  it('leaves no empty month for any business type, even without employees', () => {
+    for (const type of businessTypes) {
+      const months = new Set(
+        filterEventsForProfile(events, type.id, 'it-freelancer')
+          .filter(e => !e.payrollOnly)
+          .map(getDeadlineMonth)
+      );
+      expect([...months].sort((a, b) => a - b), type.id).toEqual([
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+      ]);
+    }
+  });
+
+  it('never sets a statutory deadline on a 2027 weekend or public holiday', () => {
+    const holidays = new Set([
+      '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-03', '2027-05-05',
+      '2027-05-13', '2027-07-19', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16',
+      '2027-10-04', '2027-10-11', '2027-12-27',
+    ]);
+    for (const ev of events) {
+      expect([0, 6], ev.id).not.toContain(parseLocalDate(ev.deadline2027).getDay());
+      expect(holidays.has(ev.deadline2027), ev.id).toBe(false);
+    }
+  });
+
+  it('shows simplified-taxpayer VAT events only to simplified taxpayers', () => {
+    const general = filterEventsForProfile(events, 'sole-general', null);
+    expect(general.some(e => e.id.startsWith('vat-simplified'))).toBe(false);
+    expect(general.filter(e => e.type === 'vat').map(getDeadlineMonth)).toEqual([1, 4, 7, 10]);
   });
 
   it('validates all solutions, checklist items, FAQs, and official links', () => {

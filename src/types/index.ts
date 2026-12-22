@@ -67,20 +67,20 @@ export interface IndustriesData {
 
 // ── Tax Calendar ──────────────────────────────────────────────
 
-export type TaxEventType = 'vat' | 'income' | 'corporate' | 'withholding' | 'other';
+export type TaxEventType = 'vat' | 'income' | 'corporate' | 'withholding' | 'local' | 'other' | 'prep';
 
 export interface TaxEvent {
   id: string;
-  month: number;
-  startDay: number;
-  endDay?: number;
   /** 2027년 주말·공휴일 순연이 적용되는 경우 안내 문구 */
   adjustedNote2027?: string;
-  /** 2027년 실제 마감일 (YYYY-MM-DD, D-Day 및 ICS용) */
+  /** 2027년 실제 마감일 (YYYY-MM-DD). 월 분류·D-Day·알림의 유일한 기준. type이 prep이면 권장일 */
   deadline2027: string;
-  /** 2027년 시작일 (YYYY-MM-DD, ICS용) */
+  /** 신고·납부를 시작할 수 있는 날 (YYYY-MM-DD, 안내용) */
   startDate2027: string;
   title: string;
+  /** 카드에 항상 보이는 쉬운 한 줄 설명 */
+  summary: string;
+  /** 펼쳤을 때 보이는 자세한 설명 */
   description: string;
   targetAudience: string[];
   /** 적용 사업자 유형 배열 */
@@ -91,6 +91,8 @@ export interface TaxEvent {
   savingTip: string;
   type: TaxEventType;
   urgent: boolean;
+  /** 직원·외주비를 지급하는 사업자에게만 해당하는 일정 */
+  payrollOnly?: boolean;
 }
 
 export interface TaxCalendarData {
