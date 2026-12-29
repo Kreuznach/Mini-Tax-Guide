@@ -104,6 +104,20 @@ describe('RFC 5545 .ics Calendar Export', () => {
     expect(ics).toContain('X-WR-CALNAME:2027 테스트 캘린더');
   });
 
+  it('folds long Korean lines to 75 octets without corrupting the text', () => {
+    const ics = buildTaxCalendarIcs(events);
+    const encoder = new TextEncoder();
+    for (const line of ics.split('\r\n')) {
+      expect(encoder.encode(line).length, line).toBeLessThanOrEqual(75);
+    }
+    expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
+
+    const unfolded = ics.replace(/\r\n /g, '');
+    for (const ev of events.filter(e => e.type !== 'prep')) {
+      expect(unfolded).toContain(`SUMMARY:[세무 마감] ${ev.title.replace(/[,;]/g, '\\$&')}\r\n`);
+    }
+  });
+
   it('leaves preparation suggestions out of the exported deadlines', () => {
     const ics = buildTaxCalendarIcs(events);
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(

@@ -22,6 +22,23 @@ function escapeIcsText(text: string): string {
     .replace(/;/g, '\\;');
 }
 
+/** RFC 5545 §3.1: 한 줄은 UTF-8 75바이트 이하. 넘으면 CRLF + 공백으로 접되 글자 중간은 자르지 않음 */
+function foldIcsLine(line: string): string {
+  const encoder = new TextEncoder();
+  let folded = '';
+  let size = 0;
+  for (const char of line) {
+    const charSize = encoder.encode(char).length;
+    if (size + charSize > 75) {
+      folded += '\r\n ';
+      size = 1;
+    }
+    folded += char;
+    size += charSize;
+  }
+  return folded;
+}
+
 function buildAlarm(trigger: string, message: string): string[] {
   return [
     'BEGIN:VALARM',
@@ -83,7 +100,7 @@ export function buildTaxCalendarIcs(
   }
 
   lines.push('END:VCALENDAR');
-  return lines.join('\r\n');
+  return lines.map(foldIcsLine).join('\r\n') + '\r\n';
 }
 
 export function downloadTaxCalendarIcs(
@@ -92,7 +109,8 @@ export function downloadTaxCalendarIcs(
   calendarTitle: string
 ): void {
   const content = buildTaxCalendarIcs(events, calendarTitle);
-  const blob = new Blob(['\uFEFF' + content], {
+  // BOM을 붙이면 첫 줄 BEGIN:VCALENDAR를 인식하지 못하는 캘린더가 있음
+  const blob = new Blob([content], {
     type: 'text/calendar;charset=utf-8',
   });
   const url = URL.createObjectURL(blob);
